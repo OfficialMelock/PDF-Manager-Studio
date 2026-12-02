@@ -1540,6 +1540,9 @@
       const res = await api().get_initial_state();
       if (res && res.ok) {
         applyTheme(res.settings.theme || "dark");
+        if (window.PM_I18N && window.PM_I18N.applyInitialFromBackend) {
+          window.PM_I18N.applyInitialFromBackend(res.settings.language, res.system_language);
+        }
         updateOutputDirLabel(res.settings.output_dir || "");
         updateScanDirLabel(res.settings.scan_dir || "");
         state.askSaveLocation = Boolean(res.settings.ask_save_location);

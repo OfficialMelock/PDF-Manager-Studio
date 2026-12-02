@@ -34,8 +34,8 @@ def write_version_file(
     content = f"""# UTF-8
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(2, 0, 0, 0),
-    prodvers=(2, 0, 0, 0),
+    filevers=(2, 1, 0, 0),
+    prodvers=(2, 1, 0, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -47,21 +47,21 @@ VSVersionInfo(
     StringFileInfo(
       [
         StringTable(
-          '040704b0',
+          '040904b0',
           [
             StringStruct('CompanyName', 'OfficialMelock'),
             StringStruct('FileDescription', '{description}'),
-            StringStruct('FileVersion', '2.0.0.0'),
+            StringStruct('FileVersion', '2.1.0.0'),
             StringStruct('InternalName', '{internal_name}'),
-            StringStruct('LegalCopyright', '© 2026 OfficialMelock. Alle Rechte vorbehalten.'),
+            StringStruct('LegalCopyright', '© 2026 OfficialMelock. All rights reserved.'),
             StringStruct('OriginalFilename', '{original_filename}'),
             StringStruct('ProductName', 'PDF Manager Studio'),
-            StringStruct('ProductVersion', '2.0.0.0')
+            StringStruct('ProductVersion', '2.1.0.0')
           ]
         )
       ]
     ),
-    VarFileInfo([VarStruct('Translation', [0x0407, 1200])])
+    VarFileInfo([VarStruct('Translation', [0x0409, 1200])])
   ]
 )
 """
@@ -169,24 +169,24 @@ def build_onedir() -> Path:
 
 
 def build_portable_zip(onedir_path: Path) -> Path:
-    """Create Release/PDF_Manager_Studio_2.0_Portable.zip with portable.flag & German README."""
+    """Create Release/PDF_Manager_Studio_2.1_Portable.zip with portable.flag & bilingual README."""
     print("=== [2/4] Erstelle Portable-ZIP (USB-fähig & blitzschnell) ===")
     RELEASE_DIR.mkdir(parents=True, exist_ok=True)
-    zip_out = RELEASE_DIR / "PDF_Manager_Studio_2.0_Portable.zip"
-    top_folder = "PDF_Manager_Studio_2.0_Portable"
+    zip_out = RELEASE_DIR / "PDF_Manager_Studio_2.1_Portable.zip"
+    top_folder = "PDF_Manager_Studio_2.1_Portable"
 
     readme_text = (
-        "PDF Manager Studio 2.0 — Portable Version\n"
-        "© 2026 OfficialMelock · Alle Rechte vorbehalten\n"
+        "PDF Manager Studio 2.1 — Portable Edition (DE / EN)\n"
+        "© 2026 OfficialMelock · Open Source (GNU AGPL-3.0)\n"
         "============================================================\n\n"
-        "SO STARTEST DU DIE PORTABLE VERSION:\n"
+        "ENGLISH:\n"
+        "1. Extract this folder anywhere on your PC or USB stick.\n"
+        "2. Double-click PDF_Manager.exe to launch (no installation or admin rights needed).\n"
+        "3. Automatically starts in English or German based on your Windows language (switch DE | EN anytime).\n\n"
+        "DEUTSCH:\n"
         "1. Entpacke diesen Ordner einmalig auf deinen PC oder USB-Stick.\n"
-        "2. Starte PDF_Manager.exe per Doppelklick.\n\n"
-        "VORTEILE DIESER PORTABLEN VERSION:\n"
-        "- Keine Installation & keine Admin-Rechte erforderlich.\n"
-        "- Blitzschneller Start (kein Entpacken bei jedem Öffnen einer PDF!).\n"
-        "- Dank 'portable.flag' werden Einstellungen, Verlauf und Signaturen\n"
-        "  direkt im Unterordner 'Daten' gespeichert – keine Spuren am Fremd-PC.\n"
+        "2. Starte PDF_Manager.exe per Doppelklick (keine Installation & keine Admin-Rechte nötig).\n"
+        "3. Dank 'portable.flag' werden Einstellungen, Verlauf und Signaturen direkt im Unterordner 'Daten' gespeichert.\n"
     )
 
     with zipfile.ZipFile(zip_out, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
@@ -195,14 +195,14 @@ def build_portable_zip(onedir_path: Path) -> Path:
                 rel = file_path.relative_to(onedir_path)
                 zf.write(file_path, arcname=f"{top_folder}/{rel.as_posix()}")
         zf.writestr(f"{top_folder}/portable.flag", "Portable mode active — settings stored in ./Daten\n")
-        zf.writestr(f"{top_folder}/LIESMICH.txt", readme_text)
+        zf.writestr(f"{top_folder}/README.txt", readme_text)
 
     print(f"[OK] Portable ZIP erstellt: {zip_out} ({zip_out.stat().st_size / (1024 * 1024):.1f} MB)")
     return zip_out
 
 
 def build_windows_installer(onedir_path: Path) -> Path:
-    """Create Release/PDF_Manager_Studio_2.0_Setup.exe with LZMA-compressed app payload."""
+    """Create Release/PDF_Manager_Studio_2.1_Setup.exe with LZMA-compressed app payload."""
     print("=== [3/4] Erstelle Windows-Installationsdatei (Setup.exe) ===")
     RELEASE_DIR.mkdir(parents=True, exist_ok=True)
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
@@ -218,9 +218,9 @@ def build_windows_installer(onedir_path: Path) -> Path:
 
     ver_file = write_version_file(
         BUILD_DIR / "installer_version_info.txt",
-        description="PDF Manager Studio 2.0 Setup",
+        description="PDF Manager Studio 2.1 Setup",
         internal_name="PDF_Manager_Setup",
-        original_filename="PDF_Manager_Studio_2.0_Setup.exe",
+        original_filename="PDF_Manager_Studio_2.1_Setup.exe",
     )
 
     cmd = [
@@ -232,7 +232,7 @@ def build_windows_installer(onedir_path: Path) -> Path:
         "--onefile",
         "--windowed",
         "--name",
-        "PDF_Manager_Studio_2.0_Setup",
+        "PDF_Manager_Studio_2.1_Setup",
         "--icon",
         str(ICON_PATH),
         "--version-file",
@@ -267,11 +267,11 @@ def build_windows_installer(onedir_path: Path) -> Path:
     ]
     subprocess.run(cmd, cwd=str(ROOT), check=True)
 
-    built_setup = DIST_DIR / "PDF_Manager_Studio_2.0_Setup.exe"
+    built_setup = DIST_DIR / "PDF_Manager_Studio_2.1_Setup.exe"
     if not built_setup.exists():
         raise FileNotFoundError(f"Setup Build fehlgeschlagen: {built_setup}")
 
-    final_setup = RELEASE_DIR / "PDF_Manager_Studio_2.0_Setup.exe"
+    final_setup = RELEASE_DIR / "PDF_Manager_Studio_2.1_Setup.exe"
     shutil.copy2(built_setup, final_setup)
     print(f"[OK] Windows Setup erstellt: {final_setup} ({final_setup.stat().st_size / (1024 * 1024):.1f} MB)")
     return final_setup
@@ -299,7 +299,7 @@ def build_onefile() -> Path:
 
 
 def cleanup_temp() -> None:
-    for p in (BUILD_DIR, DIST_DIR, ROOT / "PDF_Manager.spec", ROOT / "PDF_Manager_Studio_2.0_Setup.spec", ROOT / "version_info.txt"):
+    for p in (BUILD_DIR, DIST_DIR, ROOT / "PDF_Manager.spec", ROOT / "PDF_Manager_Studio_2.1_Setup.spec", ROOT / "version_info.txt"):
         if p.is_dir():
             shutil.rmtree(p, ignore_errors=True)
         elif p.exists():

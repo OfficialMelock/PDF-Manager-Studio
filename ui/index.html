@@ -40,7 +40,7 @@
         </div>
         <div class="brand-text">
           <span class="brand-name">PDF Manager</span>
-          <span class="brand-badge">STUDIO 2.0</span>
+          <span class="brand-badge">STUDIO 2.1</span>
         </div>
       </div>
 
@@ -156,6 +156,11 @@
         </div>
 
         <div class="topbar-actions">
+          <div class="lang-switch" role="group" title="Sprache wechseln (Deutsch / Englisch)" data-i18n-skip="true">
+            <button id="btn-lang-de" type="button" class="lang-btn active">DE</button>
+            <button id="btn-lang-en" type="button" class="lang-btn">EN</button>
+          </div>
+
           <button id="btn-history" class="icon-pill" title="Zuletzt erstellte Dateien anzeigen">
             <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             <span>Verlauf</span>
@@ -1424,7 +1429,7 @@
         <img src="icon.png" alt="PDF Manager Studio" width="56" height="56" />
       </div>
       <h2>PDF Manager Studio</h2>
-      <span id="about-version" class="chip chip-doc">Version 2.0.0</span>
+      <span id="about-version" class="chip chip-doc">Version 2.1.0</span>
       <p id="about-copyright-full" class="about-cr">© 2026 OfficialMelock · Alle Rechte vorbehalten</p>
       <p class="muted" style="line-height:1.5; max-width:340px;">
         All-in-One Windows PDF-Werkzeug zum Konvertieren, Zusammenführen, Bearbeiten, Komprimieren, Signieren, Schwärzen, Vergleichen und für Offline-OCR.
@@ -1510,6 +1515,7 @@
   <!-- Toast Stack -->
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
   <script src="tools_pro.js"></script>
   <script src="viewer_editor.js"></script>

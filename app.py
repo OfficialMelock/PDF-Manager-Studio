@@ -26,6 +26,7 @@ from backend.utils import (
     add_history_entry,
     clear_history,
     delete_saved_signature,
+    detect_system_language,
     ensure_writable_output_dir,
     format_bytes,
     get_branding_info,
@@ -133,6 +134,7 @@ class PdfManagerApi:
             "app_version": APP_VERSION,
             "branding": get_branding_info(),
             "settings": settings,
+            "system_language": detect_system_language(),
             "startup_pdf": self._startup_pdf,
             "default_pdf_status": get_default_pdf_status(),
             "portable_mode": is_portable_mode(),
@@ -167,6 +169,11 @@ class PdfManagerApi:
         save_settings({"theme": clean})
         _apply_win11_titlebar(self._window_title, dark=(clean == "dark"))
         return {"ok": True, "theme": clean}
+
+    def set_language(self, language: str) -> dict[str, Any]:
+        clean = "de" if str(language).lower().startswith("de") else "en"
+        save_settings({"language": clean})
+        return {"ok": True, "language": clean}
 
     def update_settings(self, updates: dict[str, Any]) -> dict[str, Any]:
         allowed = {}

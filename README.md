@@ -1,9 +1,9 @@
 # PDF Manager Studio
 
-**Publisher:** OfficialMelock · **Version:** `2.0.0` · **License:** GNU AGPL-3.0  
+**Publisher:** OfficialMelock · **Version:** `2.1.0` · **License:** GNU AGPL-3.0  
 **Website:** [officialmelock.github.io](https://officialmelock.github.io) · **Support:** [ko-fi.com/officialmelock](https://ko-fi.com/officialmelock)
 
-All-in-one, 100% offline Windows 11 PDF Studio — zero subscriptions, zero cloud uploads, zero telemetry.
+All-in-one, 100% offline Windows 11 PDF Studio (**English & German UI** with automatic OS language detection) — zero subscriptions, zero cloud uploads, zero telemetry.
 
 
 ## Demo & Screenshots

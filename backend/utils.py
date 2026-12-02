@@ -21,11 +21,29 @@ import uuid
 
 
 APP_NAME = "PDF Manager"
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.1.0"
 APP_AUTHOR = "OfficialMelock"
 APP_COPYRIGHT = "© 2026 OfficialMelock"
 APP_COPYRIGHT_FULL = "© 2026 OfficialMelock · Alle Rechte vorbehalten"
 _BRAND_DIGEST = "c924cff53ddc5d10daf727a327f73b722d5bfcb427aebd2a3e9a5a4f9d596a63"
+
+
+def detect_system_language() -> str:
+    """Detect Windows display language ('de' for German locales, 'en' for all others)."""
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            lang_id = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+            # Primary language ID 0x07 = LANG_GERMAN (de-DE, de-AT, de-CH, etc.)
+            return "de" if (lang_id & 0x3FF) == 0x07 else "en"
+        except Exception:
+            pass
+    try:
+        import locale
+        loc = (locale.getlocale()[0] or "").lower()
+        return "de" if loc.startswith("de") else "en"
+    except Exception:
+        return "en"
 
 
 def get_branding_info() -> dict[str, str]:

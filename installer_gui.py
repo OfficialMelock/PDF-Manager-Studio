@@ -25,15 +25,104 @@ from pathlib import Path
 from typing import Callable
 
 APP_NAME = "PDF Manager Studio"
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.1.0"
 APP_PUBLISHER = "OfficialMelock"
-APP_COPYRIGHT = "© 2026 OfficialMelock · Alle Rechte vorbehalten"
+APP_COPYRIGHT = "© 2026 OfficialMelock"
 UNINSTALL_REG_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\PDFManagerStudio"
 PROG_ID = "PDFManagerStudio.PDF"
 APP_KEY_NAME = "PDFManagerStudio"
 PAYLOAD_NAME = "app_payload.zip"
 
 CREATE_NO_WINDOW = 0x08000000
+
+
+def _detect_ui_lang() -> str:
+    """Return 'de' on German Windows systems, 'en' everywhere else."""
+    try:
+        lang_id = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+        return "de" if (lang_id & 0x3FF) == 0x07 else "en"
+    except Exception:
+        return "en"
+
+
+_UI_STRINGS = {
+    "de": {
+        "win_title": f"{APP_NAME} {APP_VERSION} — Installation",
+        "subtitle": "Blitzschneller PDF-Viewer, Editor, OCR-Scanner & Konverter",
+        "dir_label": "Installationsordner (keine Admin-Rechte erforderlich):",
+        "browse_title": "Installationsordner wählen",
+        "change": "Ändern…",
+        "options": "Optionen:",
+        "chk_desktop": "Desktop-Verknüpfung erstellen",
+        "chk_startmenu": "Startmenü-Verknüpfung erstellen",
+        "chk_assoc": "Als Windows-PDF-Viewer registrieren („Öffnen mit“ & Standard-App)",
+        "chk_launch": "PDF Manager Studio nach der Installation starten",
+        "note": "Hinweis: Entpackte Installation startet deutlich schneller als eine Einzeldatei-EXE.",
+        "installing_title": "Installiere PDF Manager Studio…",
+        "preparing": "Vorbereitung…",
+        "copyright": "© 2026 OfficialMelock · Alle Rechte vorbehalten",
+        "install_now": "Jetzt installieren",
+        "installing_btn": "Installiere…",
+        "cancel": "Abbrechen",
+        "close": "Schließen",
+        "retry": "Erneut versuchen",
+        "finish": "Fertigstellen",
+        "invalid_dir": "Bitte wähle einen gültigen Installationsordner.",
+        "done_title": "✓ Installation erfolgreich abgeschlossen!",
+        "done_in": "Installiert in: ",
+        "done_detail": (
+            "PDF Manager Studio startet ab sofort blitzschnell ohne Entpack-Verzögerung.\n"
+            "Über Windows „Apps & Features“ kannst du das Programm jederzeit sauber deinstallieren."
+        ),
+        "fail_title": "Installation fehlgeschlagen",
+        "step_check": "Prüfe Zielordner & laufende Instanzen…",
+        "step_upgrade": "Aktualisiere bestehende Installation…",
+        "step_extract": "Entpacke Programmdateien ({idx}/{total})…",
+        "step_desktop": "Erstelle Desktop-Verknüpfung…",
+        "step_startmenu": "Erstelle Startmenü-Einträge…",
+        "step_uninst": "Registriere Windows-Deinstallation…",
+        "step_assoc": "Registriere als Windows-PDF-Viewer…",
+        "step_done": "Installation erfolgreich abgeschlossen!",
+    },
+    "en": {
+        "win_title": f"{APP_NAME} {APP_VERSION} — Setup",
+        "subtitle": "Fast Offline PDF Viewer, Editor, Win11 OCR Scanner & Converter",
+        "dir_label": "Installation folder (no admin rights required):",
+        "browse_title": "Choose installation folder",
+        "change": "Browse…",
+        "options": "Options:",
+        "chk_desktop": "Create Desktop shortcut",
+        "chk_startmenu": "Create Start Menu shortcut",
+        "chk_assoc": "Register as Windows PDF Viewer (\"Open with\" & Default App)",
+        "chk_launch": "Launch PDF Manager Studio after installation",
+        "note": "Tip: Unpacked installation starts significantly faster than a single-file .exe.",
+        "installing_title": "Installing PDF Manager Studio…",
+        "preparing": "Preparing…",
+        "copyright": "© 2026 OfficialMelock · All rights reserved",
+        "install_now": "Install Now",
+        "installing_btn": "Installing…",
+        "cancel": "Cancel",
+        "close": "Close",
+        "retry": "Try Again",
+        "finish": "Finish",
+        "invalid_dir": "Please choose a valid installation folder.",
+        "done_title": "✓ Installation completed successfully!",
+        "done_in": "Installed in: ",
+        "done_detail": (
+            "PDF Manager Studio now launches instantly with zero extraction delay.\n"
+            "You can cleanly uninstall it anytime via Windows \"Installed Apps\"."
+        ),
+        "fail_title": "Installation failed",
+        "step_check": "Checking target folder & running instances…",
+        "step_upgrade": "Updating existing installation…",
+        "step_extract": "Extracting application files ({idx}/{total})…",
+        "step_desktop": "Creating Desktop shortcut…",
+        "step_startmenu": "Creating Start Menu shortcuts…",
+        "step_uninst": "Registering Windows uninstaller…",
+        "step_assoc": "Registering as Windows PDF Viewer…",
+        "step_done": "Installation completed successfully!",
+    },
+}
 
 
 def _resource_root() -> Path:
@@ -235,27 +324,30 @@ def perform_install(
     register_pdf_assoc: bool = True,
     register_uninstaller: bool = True,
     progress_cb: Callable[[float, str], None] | None = None,
+    lang: str | None = None,
 ) -> Path:
     """Extract the embedded fast --onedir bundle and configure Windows integration."""
+    t = _UI_STRINGS["de" if (lang or _detect_ui_lang()) == "de" else "en"]
+
     def _emit(pct: float, msg: str) -> None:
         if progress_cb:
             progress_cb(pct, msg)
 
     payload_zip = _resource_root() / PAYLOAD_NAME
     if not payload_zip.exists():
-        raise FileNotFoundError(f"Installationspaket unvollständig ({PAYLOAD_NAME} fehlt).")
+        raise FileNotFoundError(f"Installation package incomplete ({PAYLOAD_NAME} missing).")
 
     install_dir = Path(install_dir).resolve()
     exe_path = install_dir / "PDF_Manager.exe"
 
-    _emit(0.04, "Prüfe Zielordner & laufende Instanzen…")
+    _emit(0.04, t["step_check"])
     _stop_running_target(exe_path)
     install_dir.mkdir(parents=True, exist_ok=True)
 
     # Remove stale _internal folder on upgrade so no orphaned DLLs remain
     old_internal = install_dir / "_internal"
     if old_internal.exists():
-        _emit(0.08, "Aktualisiere bestehende Installation…")
+        _emit(0.08, t["step_upgrade"])
         shutil.rmtree(old_internal, ignore_errors=True)
 
     total_bytes = 0
@@ -279,32 +371,32 @@ def perform_install(
                 total_bytes += info.file_size
             if idx == total_files or idx % 10 == 0:
                 pct = 0.10 + 0.72 * (idx / total_files)
-                _emit(pct, f"Entpacke Programmdateien ({idx}/{total_files})…")
+                _emit(pct, t["step_extract"].format(idx=idx, total=total_files))
 
     if not exe_path.exists():
-        raise FileNotFoundError(f"Entpacken fehlgeschlagen: {exe_path} nicht gefunden.")
+        raise FileNotFoundError(f"Extraction failed: {exe_path} not found.")
 
     desktop_lnk = _desktop_dir() / f"{APP_NAME}.lnk"
     start_dir = _start_menu_dir()
 
     if create_desktop_shortcut:
-        _emit(0.86, "Erstelle Desktop-Verknüpfung…")
+        _emit(0.86, t["step_desktop"])
         _create_shortcut(desktop_lnk, exe_path, exe_path, f"{APP_NAME} — {APP_COPYRIGHT}")
 
     if create_start_menu:
-        _emit(0.90, "Erstelle Startmenü-Einträge…")
+        _emit(0.90, t["step_startmenu"])
         _create_shortcut(start_dir / f"{APP_NAME}.lnk", exe_path, exe_path, f"{APP_NAME} — {APP_COPYRIGHT}")
 
     if register_uninstaller:
-        _emit(0.94, "Registriere Windows-Deinstallation…")
+        _emit(0.94, t["step_uninst"])
         uninstaller_ps = _write_uninstaller(install_dir, desktop_lnk, start_dir)
         _register_uninstall_entry(install_dir, exe_path, uninstaller_ps, total_bytes)
 
     if register_pdf_assoc:
-        _emit(0.97, "Registriere als Windows-PDF-Viewer…")
+        _emit(0.97, t["step_assoc"])
         _register_pdf_association(exe_path)
 
-    _emit(1.0, "Installation erfolgreich abgeschlossen!")
+    _emit(1.0, t["step_done"])
     return exe_path
 
 
@@ -318,8 +410,11 @@ def run_gui() -> int:
     except Exception:
         pass
 
+    lang_state = [_detect_ui_lang()]
+    t = lambda key: _UI_STRINGS[lang_state[0]][key]
+
     root = tk.Tk()
-    root.title(f"{APP_NAME} {APP_VERSION} — Installation")
+    root.title(t("win_title"))
     root.geometry("580x470")
     root.resizable(False, False)
 
@@ -398,14 +493,30 @@ def run_gui() -> int:
         bg=BG,
         anchor="w",
     ).pack(fill="x")
-    tk.Label(
+    lbl_subtitle = tk.Label(
         title_box,
-        text="Blitzschneller PDF-Viewer, Editor, OCR-Scanner & Konverter",
+        text=t("subtitle"),
         font=("Segoe UI", 9.5),
         fg=MUTED,
         bg=BG,
         anchor="w",
-    ).pack(fill="x", pady=(2, 0))
+    )
+    lbl_subtitle.pack(fill="x", pady=(2, 0))
+
+    btn_lang = tk.Button(
+        header,
+        text="EN" if lang_state[0] == "de" else "DE",
+        font=("Segoe UI", 8.5, "bold"),
+        bg="#1e293b",
+        fg=TEXT,
+        activebackground="#334155",
+        activeforeground=TEXT,
+        relief="flat",
+        padx=10,
+        pady=4,
+        cursor="hand2",
+    )
+    btn_lang.pack(side="right", anchor="n")
 
     # Main content card
     card = tk.Frame(root, bg=CARD, highlightbackground=BORDER, highlightthickness=1, padx=22, pady=18)
@@ -422,14 +533,15 @@ def run_gui() -> int:
     setup_frame = tk.Frame(card, bg=CARD)
     setup_frame.pack(fill="both", expand=True)
 
-    tk.Label(
+    lbl_dir = tk.Label(
         setup_frame,
-        text="Installationsordner (keine Admin-Rechte erforderlich):",
+        text=t("dir_label"),
         font=("Segoe UI", 9.5, "bold"),
         fg=TEXT,
         bg=CARD,
         anchor="w",
-    ).pack(fill="x", pady=(0, 6))
+    )
+    lbl_dir.pack(fill="x", pady=(0, 6))
 
     dir_row = tk.Frame(setup_frame, bg=CARD)
     dir_row.pack(fill="x", pady=(0, 14))
@@ -448,16 +560,16 @@ def run_gui() -> int:
     entry.pack(side="left", fill="x", expand=True, ipady=6, padx=(0, 8))
 
     def _browse() -> None:
-        chosen = filedialog.askdirectory(initialdir=dir_var.get(), title="Installationsordner wählen")
+        chosen = filedialog.askdirectory(initialdir=dir_var.get(), title=t("browse_title"))
         if chosen:
             p = Path(chosen)
             if p.name.lower() != APP_NAME.lower():
                 p = p / APP_NAME
             dir_var.set(str(p))
 
-    tk.Button(
+    btn_browse = tk.Button(
         dir_row,
-        text="Ändern…",
+        text=t("change"),
         command=_browse,
         font=("Segoe UI", 9),
         bg="#1e293b",
@@ -468,18 +580,20 @@ def run_gui() -> int:
         padx=12,
         pady=5,
         cursor="hand2",
-    ).pack(side="right")
+    )
+    btn_browse.pack(side="right")
 
-    tk.Label(
+    lbl_opts = tk.Label(
         setup_frame,
-        text="Optionen:",
+        text=t("options"),
         font=("Segoe UI", 9.5, "bold"),
         fg=TEXT,
         bg=CARD,
         anchor="w",
-    ).pack(fill="x", pady=(2, 6))
+    )
+    lbl_opts.pack(fill="x", pady=(2, 6))
 
-    def _chk(text: str, var: tk.BooleanVar) -> None:
+    def _chk(text: str, var: tk.BooleanVar) -> tk.Checkbutton:
         cb = tk.Checkbutton(
             setup_frame,
             text=text,
@@ -494,26 +608,28 @@ def run_gui() -> int:
             cursor="hand2",
         )
         cb.pack(fill="x", pady=3)
+        return cb
 
-    _chk("Desktop-Verknüpfung erstellen", var_desktop)
-    _chk("Startmenü-Verknüpfung erstellen", var_startmenu)
-    _chk("Als Windows-PDF-Viewer registrieren („Öffnen mit“ & Standard-App)", var_assoc)
-    _chk("PDF Manager Studio nach der Installation starten", var_launch)
+    cb_desktop = _chk(t("chk_desktop"), var_desktop)
+    cb_startmenu = _chk(t("chk_startmenu"), var_startmenu)
+    cb_assoc = _chk(t("chk_assoc"), var_assoc)
+    cb_launch = _chk(t("chk_launch"), var_launch)
 
-    tk.Label(
+    lbl_note = tk.Label(
         setup_frame,
-        text="Hinweis: Entpackte Installation startet deutlich schneller als eine Einzeldatei-EXE.",
+        text=t("note"),
         font=("Segoe UI", 8.5),
         fg=MUTED,
         bg=CARD,
         anchor="w",
-    ).pack(fill="x", pady=(12, 0))
+    )
+    lbl_note.pack(fill="x", pady=(12, 0))
 
     # --- Progress View ---
     prog_frame = tk.Frame(card, bg=CARD)
     prog_title = tk.Label(
         prog_frame,
-        text="Installiere PDF Manager Studio…",
+        text=t("installing_title"),
         font=("Segoe UI", 12, "bold"),
         fg=TEXT,
         bg=CARD,
@@ -523,7 +639,7 @@ def run_gui() -> int:
 
     prog_status = tk.Label(
         prog_frame,
-        text="Vorbereitung…",
+        text=t("preparing"),
         font=("Segoe UI", 9.5),
         fg=MUTED,
         bg=CARD,
@@ -550,11 +666,12 @@ def run_gui() -> int:
     footer = tk.Frame(root, bg=BG, padx=26, pady=(0, 18))
     footer.pack(fill="x")
 
-    tk.Label(footer, text=APP_COPYRIGHT, font=("Segoe UI", 8.5), fg=MUTED, bg=BG).pack(side="left")
+    lbl_copy = tk.Label(footer, text=t("copyright"), font=("Segoe UI", 8.5), fg=MUTED, bg=BG)
+    lbl_copy.pack(side="left")
 
     btn_primary = tk.Button(
         footer,
-        text="Jetzt installieren",
+        text=t("install_now"),
         font=("Segoe UI", 10, "bold"),
         bg=ACCENT,
         fg="#ffffff",
@@ -569,7 +686,7 @@ def run_gui() -> int:
 
     btn_cancel = tk.Button(
         footer,
-        text="Abbrechen",
+        text=t("cancel"),
         command=root.destroy,
         font=("Segoe UI", 9.5),
         bg="#1e293b",
@@ -583,6 +700,26 @@ def run_gui() -> int:
     )
     btn_cancel.pack(side="right", padx=(0, 10))
 
+    def _toggle_lang() -> None:
+        lang_state[0] = "en" if lang_state[0] == "de" else "de"
+        root.title(t("win_title"))
+        lbl_subtitle.config(text=t("subtitle"))
+        btn_lang.config(text="EN" if lang_state[0] == "de" else "DE")
+        lbl_dir.config(text=t("dir_label"))
+        btn_browse.config(text=t("change"))
+        lbl_opts.config(text=t("options"))
+        cb_desktop.config(text=t("chk_desktop"))
+        cb_startmenu.config(text=t("chk_startmenu"))
+        cb_assoc.config(text=t("chk_assoc"))
+        cb_launch.config(text=t("chk_launch"))
+        lbl_note.config(text=t("note"))
+        lbl_copy.config(text=t("copyright"))
+        if btn_primary["state"] == "normal" and installed_exe[0] is None:
+            btn_primary.config(text=t("install_now"))
+            btn_cancel.config(text=t("cancel"))
+
+    btn_lang.config(command=_toggle_lang)
+
     def _finish_and_close() -> None:
         exe = installed_exe[0]
         if exe and exe.exists() and var_launch.get():
@@ -595,12 +732,13 @@ def run_gui() -> int:
     def _start_install() -> None:
         target = Path(dir_var.get().strip())
         if not str(target):
-            messagebox.showerror(APP_NAME, "Bitte wähle einen gültigen Installationsordner.")
+            messagebox.showerror(APP_NAME, t("invalid_dir"))
             return
 
         setup_frame.pack_forget()
         prog_frame.pack(fill="both", expand=True)
-        btn_primary.config(state="disabled", text="Installiere…")
+        btn_lang.pack_forget()
+        btn_primary.config(state="disabled", text=t("installing_btn"))
         btn_cancel.config(state="disabled")
 
         def _on_progress(pct: float, msg: str) -> None:
@@ -618,23 +756,19 @@ def run_gui() -> int:
                     register_pdf_assoc=var_assoc.get(),
                     register_uninstaller=True,
                     progress_cb=_on_progress,
+                    lang=lang_state[0],
                 )
                 installed_exe[0] = exe
 
                 def _done() -> None:
                     prog_bar["value"] = 100
-                    prog_title.config(text="✓ Installation erfolgreich abgeschlossen!", fg=EMERALD)
-                    prog_status.config(text=f"Installiert in: {target}")
-                    prog_detail.config(
-                        text=(
-                            "PDF Manager Studio startet ab sofort blitzschnell ohne Entpack-Verzögerung.\n"
-                            "Über Windows „Apps & Features“ kannst du das Programm jederzeit sauber deinstallieren."
-                        )
-                    )
+                    prog_title.config(text=t("done_title"), fg=EMERALD)
+                    prog_status.config(text=f"{t('done_in')}{target}")
+                    prog_detail.config(text=t("done_detail"))
                     btn_cancel.pack_forget()
                     btn_primary.config(
                         state="normal",
-                        text="Fertigstellen",
+                        text=t("finish"),
                         bg=EMERALD,
                         activebackground="#059669",
                         command=_finish_and_close,
@@ -642,10 +776,10 @@ def run_gui() -> int:
                 root.after(0, _done)
             except Exception as exc:
                 def _fail() -> None:
-                    prog_title.config(text="Installation fehlgeschlagen", fg="#f43f5e")
+                    prog_title.config(text=t("fail_title"), fg="#f43f5e")
                     prog_status.config(text=str(exc))
-                    btn_cancel.config(state="normal", text="Schließen")
-                    btn_primary.config(state="normal", text="Erneut versuchen", command=_start_install)
+                    btn_cancel.config(state="normal", text=t("close"))
+                    btn_primary.config(state="normal", text=t("retry"), command=_start_install)
                 root.after(0, _fail)
 
         threading.Thread(target=_worker, daemon=True).start()
