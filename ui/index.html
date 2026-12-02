@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Manager Studio</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle ambient studio glow -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+  </div>
+
+  <!-- Full-window drag & drop overlay -->
+  <div id="global-drop-overlay" class="drop-overlay hidden" aria-hidden="true">
+    <div class="drop-overlay-card">
+      <div class="drop-overlay-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <h2 id="drop-overlay-title">Dateien hier ablegen</h2>
+      <p id="drop-overlay-sub">Loslassen, um sie direkt zu importieren</p>
+    </div>
+  </div>
+
+  <div class="studio-shell">
+    <!-- ================================================================ -->
+    <!-- LEFT STUDIO SIDEBAR                                              -->
+    <!-- ================================================================ -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <img src="icon.png" alt="PDF Manager Studio" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">PDF Manager</span>
+          <span class="brand-badge">STUDIO 2.0</span>
+        </div>
+      </div>
+
+      <nav class="side-nav" role="tablist" aria-label="PDF-Werkzeuge">
+        <div class="nav-group">
+          <span class="nav-label">Lesen &amp; Bearbeiten</span>
+          <button class="nav-btn" data-tab="viewer" role="tab">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>PDF-Viewer &amp; Editor</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-label">Erstellen &amp; Ordnen</span>
+          <button class="nav-btn active" data-tab="convert" role="tab">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+            <span>Konvertieren</span>
+            <span class="nav-count hidden" id="badge-convert">0</span>
+          </button>
+          <button class="nav-btn" data-tab="merge" role="tab">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>Zusammenführen</span>
+            <span class="nav-count hidden" id="badge-merge">0</span>
+          </button>
+          <button class="nav-btn" data-tab="pages" role="tab">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Seiten-Studio</span>
+          </button>
+          <button class="nav-btn" data-tab="scanner" role="tab">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Scanner &amp; Drucker</span>
+            <span class="nav-count hidden" id="badge-scanner">0</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-label">Optimieren &amp; Export</span>
+          <button class="nav-btn" data-tab="compress" role="tab">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span>Komprimieren</span>
+            <span class="nav-count hidden" id="badge-compress">0</span>
+          </button>
+          <button class="nav-btn" data-tab="export" role="tab">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>PDF → Bilder &amp; Text</span>
+          </button>
+          <button class="nav-btn" data-tab="ocr" role="tab">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7V4h3"/><path d="M20 7V4h-3"/><path d="M4 17v3h3"/><path d="M20 17v3h-3"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="15" x2="13" y2="15"/></svg>
+            <span>OCR-Texterkennung</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-label">Bearbeiten &amp; Schützen</span>
+          <button class="nav-btn" data-tab="annotate" role="tab">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span>Signieren &amp; Stempel</span>
+          </button>
+          <button class="nav-btn" data-tab="security" role="tab">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Schutz &amp; Schwärzen</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-label">Analysieren</span>
+          <button class="nav-btn" data-tab="compare" role="tab">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg>
+            <span>PDF-Vergleich</span>
+          </button>
+          <button class="nav-btn" data-tab="metadata" role="tab">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span>Metadaten</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-output-dir" class="folder-card" title="Ausgabeordner ändern">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <div class="folder-card-text">
+            <span class="folder-card-label">Ausgabeordner</span>
+            <strong id="output-dir-label">PDF_Manager_Ausgabe</strong>
+          </div>
+        </button>
+        <button id="btn-open-output" class="icon-btn" title="Ausgabeordner im Explorer öffnen">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </button>
+      </div>
+      <button id="btn-kofi-support" class="sidebar-copyright" style="margin-bottom:6px; border-color:rgba(6,182,212,0.35); color:#38bdf8;" title="Freiwillig auf Ko-fi unterstützen" onclick="window.pywebview && window.pywebview.api && window.pywebview.api.open_url('https://ko-fi.com/officialmelock')">
+        <span>☕ Unterstützen (Ko-fi)</span>
+        <span class="cr-info-dot">↗</span>
+      </button>
+      <button id="btn-about-copyright" class="sidebar-copyright" title="Über PDF Manager Studio">
+        <span id="sidebar-copyright-text">© 2026 OfficialMelock</span>
+        <span class="cr-info-dot">i</span>
+      </button>
+    </aside>
+
+    <!-- ================================================================ -->
+    <!-- RIGHT MAIN COLUMN (Topbar + Active Workspace)                    -->
+    <!-- ================================================================ -->
+    <div class="main-area">
+      <header class="topbar">
+        <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+          <button id="btn-toggle-sidebar" class="icon-btn" title="Werkzeugleiste ein-/ausblenden (Fokus-Modus)">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="topbar-title">
+            <h1 id="topbar-heading">Dateien in PDF umwandeln</h1>
+            <span id="topbar-sub" class="muted">Bilder (inkl. HEIC), Office, Markdown, HTML, CSV &amp; Code</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="btn-history" class="icon-pill" title="Zuletzt erstellte Dateien anzeigen">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Verlauf</span>
+            <span id="history-badge" class="pill-count hidden">0</span>
+          </button>
+
+          <button id="btn-settings" class="icon-btn" title="Einstellungen (Speicherorte &amp; Scan-Ordner)">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+
+          <button id="btn-theme" class="icon-btn" title="Design wechseln (Hell / Dunkel)">
+            <svg id="theme-icon-sun" class="ico hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg id="theme-icon-moon" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+
+        <!-- ============================================================ -->
+        <!-- TOOL 0: PDF VIEWER & INTERACTIVE EDITOR                      -->
+        <!-- ============================================================ -->
+        <section id="panel-viewer" class="tab-panel">
+          <div class="viewer-shell">
+            <!-- Empty state when no PDF loaded yet -->
+            <div id="viewer-empty" class="dropzone" tabindex="0">
+              <div class="dz-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </div>
+              <h3>PDF-Datei öffnen oder hier ablegen</h3>
+              <p>Lies deine PDFs im ablenkungsfreien Studio-Viewer – und wechsle jederzeit per Klick auf <strong>„Bearbeiten“</strong>, um Text, Bilder, Markierungen, Formen, Freihand-Notizen &amp; Seiten direkt zu ändern.</p>
+              <div style="display:flex; gap:10px; margin-top:8px; flex-wrap:wrap; justify-content:center;">
+                <button id="btn-viewer-open-empty" class="btn btn-primary">PDF öffnen</button>
+                <button id="btn-viewer-set-default-shortcut" class="btn btn-secondary">Als Standard-PDF-Viewer festlegen</button>
+              </div>
+            </div>
+
+            <!-- Active Viewer & Editor UI -->
+            <div id="viewer-active" class="viewer-active hidden">
+              <!-- Clean Viewer Bar -->
+              <div class="viewer-bar glass-card">
+                <div class="viewer-bar-group">
+                  <button id="btn-viewer-open" class="btn btn-secondary btn-sm" title="Andere PDF öffnen">Öffnen</button>
+                  <button id="btn-viewer-thumbs" class="icon-btn btn-sm-sq" title="Seiten-Miniaturen ein-/ausblenden">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="18" rx="1.5"/><rect x="13" y="3" width="8" height="18" rx="1.5"/></svg>
+                  </button>
+                  <div class="v-sep"></div>
+                  <button id="btn-v-prev" class="mini-btn" title="Vorherige Seite">←</button>
+                  <div class="v-page-jump">
+                    <input type="number" id="v-page-input" min="1" value="1" />
+                    <span>/ <strong id="v-page-total" class="tabular">1</strong></span>
+                  </div>
+                  <button id="btn-v-next" class="mini-btn" title="Nächste Seite">→</button>
+                </div>
+
+                <div class="viewer-bar-group">
+                  <button id="btn-v-zoom-out" class="mini-btn" title="Verkleinern">−</button>
+                  <span id="v-zoom-label" class="v-zoom-pill tabular">100 %</span>
+                  <button id="btn-v-zoom-in" class="mini-btn" title="Vergrößern">+</button>
+                  <button id="btn-v-zoom-fit" class="btn btn-ghost btn-sm" title="Auf 100 % zurücksetzen">100 %</button>
+                  <div class="v-sep"></div>
+                  <div class="v-search-box">
+                    <input type="text" id="v-search-input" placeholder="Suchen (Strg+F)…" />
+                    <span id="v-search-count" class="muted tabular hidden">0/0</span>
+                    <button id="btn-v-search-prev" class="mini-btn hidden" title="Vorheriger Treffer">▲</button>
+                    <button id="btn-v-search-next" class="mini-btn hidden" title="Nächster Treffer">▼</button>
+                  </div>
+                </div>
+
+                <div class="viewer-bar-group">
+                  <button id="btn-v-print" class="btn btn-ghost btn-sm" title="Aktuelle PDF drucken">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    Drucken
+                  </button>
+                  <button id="btn-v-edit-toggle" class="btn btn-primary btn-sm">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    <span id="btn-v-edit-label">Bearbeiten</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Pro Interactive Editor Toolbar (slides open only in Edit Mode!) -->
+              <div id="editor-toolbar" class="editor-toolbar glass-card hidden">
+                <div class="ed-row">
+                  <div class="ed-tools" id="ed-tool-buttons">
+                    <button class="ed-tool-btn" data-ed-tool="select_text" title="Text auf der PDF markieren &amp; kopieren (Strg+C)">I Text kopieren</button>
+                    <button class="ed-tool-btn active" data-ed-tool="edit_text" title="Vorhandenen Text direkt auf der PDF anklicken &amp; ändern">✎ Text ändern</button>
+                    <button class="ed-tool-btn" data-ed-tool="add_text" title="Auf die Seite klicken, um neues Textfeld einzufügen">T+ Neuer Text</button>
+                    <button class="ed-tool-btn" data-ed-tool="edit_image" title="Vorhandene Bilder ersetzen/löschen oder neues Bild einfügen">🖼 Bilder</button>
+                    <button class="ed-tool-btn" data-ed-tool="highlight" title="Text farbig markieren (Textmarker)">🖍 Marker</button>
+                    <button class="ed-tool-btn" data-ed-tool="shape" title="Rechteck, Kreis, Linie oder Tipp-Ex (Weiß abdecken)">▭ Form / Tipp-Ex</button>
+                    <button class="ed-tool-btn" data-ed-tool="ink" title="Freihand zeichnen &amp; unterstreichen">✒ Stift</button>
+                    <button class="ed-tool-btn" data-ed-tool="signature" title="Gespeicherte Unterschrift auf Seite setzen">✍ Signatur</button>
+                    <button class="ed-tool-btn" data-ed-tool="redact" title="Sensible Stelle unwiderruflich schwärzen">⬛ Schwärzen</button>
+                  </div>
+
+                  <div class="ed-save-group">
+                    <span id="ed-pending-badge" class="chip chip-img hidden">0 Änderungen</span>
+                    <button id="btn-ed-undo" class="btn btn-ghost btn-sm" disabled title="Letzte Änderung rückgängig (Strg+Z)">↶ Zurück</button>
+                    <button id="btn-ed-save-copy" class="btn btn-primary btn-sm" disabled title="Als neue PDF im Ausgabeordner speichern">Speichern</button>
+                    <button id="btn-ed-save-as" class="btn btn-accent-outline btn-sm" disabled title="Dateiname &amp; Ordner frei wählen">Speichern unter…</button>
+                    <button id="btn-ed-save-overwrite" class="btn btn-ghost btn-sm" disabled title="Änderungen direkt in die geöffnete Datei speichern">Überschreiben</button>
+                  </div>
+                </div>
+
+                <!-- Contextual Style & Page Sub-Row -->
+                <div class="ed-row ed-subrow">
+                  <div class="ed-style-controls">
+                    <label class="ed-mini-field"><span>Farbe</span><input type="color" id="ed-color" value="#111827" class="color-picker-sm" /></label>
+                    <label class="ed-mini-field"><span>Größe</span><input type="number" id="ed-fontsize" value="13" min="6" max="64" class="num-mini" /></label>
+                    <button id="btn-ed-bold" class="mini-btn" title="Fett"><strong>B</strong></button>
+                    <button id="btn-ed-italic" class="mini-btn" title="Kursiv"><em>I</em></button>
+
+                    <select id="ed-shape-kind" class="select-mini hidden">
+                      <option value="rect">Rechteck (Rahmen)</option>
+                      <option value="whiteout">Tipp-Ex (Weiß abdecken)</option>
+                      <option value="ellipse">Kreis / Oval</option>
+                      <option value="line">Linie</option>
+                    </select>
+
+                    <button id="btn-ed-insert-img" class="btn btn-accent-outline btn-sm hidden">+ Bild einfügen…</button>
+                    <select id="ed-sig-select" class="select-mini hidden"></select>
+                    <button id="btn-ed-place-sig" class="btn btn-accent-outline btn-sm hidden">+ Signatur platzieren</button>
+
+                    <span id="ed-tool-hint" class="muted" style="margin-left:6px;">Klicke auf einen beliebigen Text auf der PDF, um ihn direkt zu ändern.</span>
+                  </div>
+
+                  <div class="ed-page-ops">
+                    <button id="btn-ed-scan-ocr" class="btn btn-accent-outline btn-sm" title="Gescannte PDF analysieren: erkennt Text, Schriftstil &amp; Bilder per Offline-OCR und macht alles direkt bearbeitbar">✨ Scan erkennen (OCR)</button>
+                    <button id="btn-ed-page-rot" class="btn btn-ghost btn-sm" title="Aktuelle Seite um 90° drehen">↻ Seite 90°</button>
+                    <button id="btn-ed-page-blank" class="btn btn-ghost btn-sm" title="Leerseite nach dieser Seite einfügen">+ Leerseite</button>
+                    <button id="btn-ed-page-del" class="btn btn-ghost btn-sm danger-hover" title="Aktuelle Seite zum Löschen vormerken">🗑 Seite</button>
+                  </div>
+                </div>
+
+                <!-- Auto Scan-PDF Callout (shown when editing a scanned PDF without text layer) -->
+                <div id="ed-scan-callout" class="ed-scan-callout hidden">
+                  <span>📄 <strong>Gescannte PDF erkannt:</strong> Diese Seite enthält noch keinen bearbeitbaren Text. Per Offline-OCR werden Text, Schriftstil &amp; Bildbereiche sofort klickbar gemacht.</span>
+                  <button id="btn-ed-scan-callout-run" class="btn btn-primary btn-sm">Jetzt erkennen &amp; bearbeitbar machen</button>
+                </div>
+
+                <!-- Live OCR Recognition Progress Strip -->
+                <div id="ed-ocr-progress-banner" class="ed-ocr-progress hidden">
+                  <div class="progress-top"><span id="ed-ocr-progress-text">Analysiere PDF…</span><span id="ed-ocr-progress-pct" class="tabular">0 %</span></div>
+                  <div class="progress-track"><div id="ed-ocr-progress-bar" class="progress-fill"></div></div>
+                </div>
+              </div>
+
+              <!-- Main Viewer Body (Thumbnail Strip + Interactive Page Stage) -->
+              <div class="viewer-body">
+                <aside id="viewer-thumbs-pane" class="viewer-thumbs-pane">
+                  <div id="viewer-thumbs-list" class="viewer-thumbs-list"></div>
+                </aside>
+
+                <div id="viewer-stage-scroll" class="viewer-stage-scroll">
+                  <div id="viewer-pages-stack" class="viewer-pages-stack"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TOOL 1: KONVERTIEREN                                         -->
+        <!-- ============================================================ -->
+        <section id="panel-convert" class="tab-panel active">
+          <div class="split-layout">
+            <div class="main-col">
+              <div class="toolbar-row">
+                <button id="btn-convert-add" class="btn btn-secondary">
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Dateien wählen
+                </button>
+                <button id="btn-convert-clear" class="btn btn-ghost hidden">Leeren</button>
+              </div>
+
+              <div id="convert-empty" class="dropzone" tabindex="0">
+                <div class="dz-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+                </div>
+                <h3>Dateien oder Ordner per Drag &amp; Drop hier ablegen</h3>
+                <p>oder klicken, um beliebige Bilder, Office-Dokumente, Text oder Web-Dateien zu importieren</p>
+                <div class="format-chips">
+                  <span class="chip chip-img">JPG · PNG · HEIC · WebP · SVG · TIFF</span>
+                  <span class="chip chip-doc">Word · Excel · PowerPoint</span>
+                  <span class="chip chip-txt">TXT · MD · HTML · CSV · JSON</span>
+                  <span class="chip chip-other">EPUB · XPS · Code</span>
+                </div>
+              </div>
+
+              <div id="convert-list-wrap" class="list-wrap hidden">
+                <div id="convert-progress-card" class="progress-banner hidden">
+                  <div class="progress-top"><span id="convert-progress-text">Konvertiere…</span><span id="convert-progress-pct" class="tabular">0 %</span></div>
+                  <div class="progress-track"><div id="convert-progress-bar" class="progress-fill"></div></div>
+                </div>
+                <div id="convert-list" class="file-list"></div>
+              </div>
+            </div>
+
+            <aside class="side-col">
+              <div class="glass-card inspector">
+                <div class="card-title"><h2>Export-Einstellungen</h2></div>
+                <div class="field">
+                  <label>Seitenformat</label>
+                  <div class="segmented" data-setting="page_size">
+                    <button class="seg-btn active" data-val="a4">A4</button>
+                    <button class="seg-btn" data-val="letter">Letter</button>
+                    <button class="seg-btn" data-val="fit">Original</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Ausrichtung</label>
+                  <div class="segmented" data-setting="orientation">
+                    <button class="seg-btn active" data-val="auto">Auto</button>
+                    <button class="seg-btn" data-val="portrait">Hoch</button>
+                    <button class="seg-btn" data-val="landscape">Quer</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Seitenrand</label>
+                  <div class="segmented" data-setting="margin_mm">
+                    <button class="seg-btn" data-val="0">0 mm</button>
+                    <button class="seg-btn active" data-val="12">12 mm</button>
+                    <button class="seg-btn" data-val="18">18 mm</button>
+                  </div>
+                </div>
+                <div class="divider"></div>
+                <div class="summary-row"><span>Dateien bereit</span><strong id="convert-ready-count" class="tabular">0</strong></div>
+                <div class="summary-row"><span>Erzeugte PDFs</span><strong id="convert-done-count" class="tabular accent-text">0</strong></div>
+                <button id="btn-run-convert" class="btn btn-primary btn-lg btn-block" disabled>In PDF umwandeln</button>
+                <button id="btn-send-to-merge" class="btn btn-accent-outline btn-block hidden">Zum Zusammenführen senden →</button>
+                <button id="btn-send-convert-to-compress" class="btn btn-ghost btn-block hidden">Ergebnisse komprimieren →</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TOOL 2: ZUSAMMENFÜHREN                                       -->
+        <!-- ============================================================ -->
+        <section id="panel-merge" class="tab-panel">
+          <div class="merge-layout">
+            <div class="toolbar-row space-between">
+              <button id="btn-merge-add" class="btn btn-secondary">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                PDFs / Bilder hinzufügen
+              </button>
+              <div id="merge-tools" class="btn-group hidden">
+                <button id="btn-sort-az" class="btn btn-ghost btn-sm">A–Z</button>
+                <button id="btn-sort-za" class="btn btn-ghost btn-sm">Z–A</button>
+                <button id="btn-sort-rev" class="btn btn-ghost btn-sm">Umkehren</button>
+                <button id="btn-merge-view" class="btn btn-ghost btn-sm">Liste</button>
+                <button id="btn-merge-clear" class="btn btn-ghost btn-sm danger-hover">Leeren</button>
+              </div>
+            </div>
+
+            <div id="merge-empty" class="dropzone" tabindex="0">
+              <div class="dz-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              </div>
+              <h3>PDF-Dateien oder Bilder hier ablegen</h3>
+              <p>Ziehe Karten per Drag &amp; Drop in deine Wunschreihenfolge und verbinde sie zu einer PDF</p>
+              <div class="format-chips">
+                <span class="chip chip-pdf">Drag &amp; Drop Sortierung</span>
+                <span class="chip chip-img">Fotos direkt kombinierbar</span>
+                <span class="chip chip-doc">Drehen &amp; Seitenbereiche</span>
+                <span class="chip chip-txt">Auto-Lesezeichen</span>
+              </div>
+            </div>
+
+            <div id="merge-content" class="merge-content hidden">
+              <div id="merge-result-banner" class="result-banner hidden">
+                <div class="result-info">
+                  <div class="result-icon success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg></div>
+                  <div><strong id="merge-result-title">Fertig</strong><span id="merge-result-meta" class="muted"></span></div>
+                </div>
+                <div class="result-actions">
+                  <button id="btn-merge-open" class="btn btn-secondary btn-sm">Öffnen</button>
+                  <button id="btn-merge-reveal" class="btn btn-ghost btn-sm">Ordner</button>
+                  <button id="btn-merge-to-compress" class="btn btn-accent-outline btn-sm">Komprimieren →</button>
+                </div>
+              </div>
+              <div id="merge-grid" class="merge-grid"></div>
+            </div>
+
+            <div id="merge-bar" class="merge-bar glass-card hidden">
+              <div class="merge-bar-left">
+                <div class="merge-stat"><span class="stat-label">Dateien</span><strong id="merge-file-count" class="tabular">0</strong></div>
+                <div class="stat-sep"></div>
+                <div class="merge-stat"><span class="stat-label">Seiten</span><strong id="merge-page-count" class="tabular accent-text">0</strong></div>
+                <div class="stat-sep"></div>
+                <label class="toggle-inline"><input type="checkbox" id="merge-bookmarks" checked /><span class="toggle-track"></span><span>Lesezeichen</span></label>
+              </div>
+              <div class="merge-bar-right">
+                <div class="input-with-suffix"><input type="text" id="merge-output-name" value="Kombiniertes_Dokument" placeholder="Dateiname" /><span>.pdf</span></div>
+                <button id="btn-run-merge" class="btn btn-primary btn-lg">Kombinierte PDF erstellen</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TOOL 3: SEITEN-STUDIO (Sortieren, Löschen, Extrahieren, Split)-->
+        <!-- ============================================================ -->
+        <section id="panel-pages" class="tab-panel">
+          <div class="split-layout">
+            <div class="main-col">
+              <div class="toolbar-row space-between">
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <button id="btn-pages-pick" class="btn btn-secondary">PDF laden</button>
+                  <button id="btn-pages-insert" class="btn btn-accent-outline hidden" title="Weitere PDFs, Bilder oder Dokumente als neue Seiten einfügen">+ Seiten einfügen</button>
+                  <button id="btn-pages-add-blank" class="btn btn-ghost btn-sm hidden" title="Leere A4-Seite einfügen">+ Leerseite</button>
+                  <span id="pages-file-label" class="muted"></span>
+                </div>
+                <div id="pages-select-tools" class="btn-group hidden">
+                  <button id="btn-pages-sel-all" class="btn btn-ghost btn-sm">Alle</button>
+                  <button id="btn-pages-sel-none" class="btn btn-ghost btn-sm">Keine</button>
+                  <button id="btn-pages-sel-odd" class="btn btn-ghost btn-sm">Ungerade</button>
+                  <button id="btn-pages-sel-even" class="btn btn-ghost btn-sm">Gerade</button>
+                  <button id="btn-pages-del-sel" class="btn btn-ghost btn-sm danger-hover">Markierte entfernen</button>
+                </div>
+              </div>
+
+              <div id="pages-tip-bar" class="pages-tip-bar hidden">
+                <span>💡 <strong>Tipp:</strong> Klicke auf eine Seite, um neue Seiten direkt dahinter einzufügen – oder ziehe jede Seite frei per Drag &amp; Drop an deine Wunschposition. Du kannst weitere PDFs oder Bilder auch einfach direkt hier reinziehen!</span>
+              </div>
+
+              <div id="pages-empty" class="dropzone" tabindex="0">
+                <div class="dz-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                </div>
+                <h3>PDF ins Seiten-Studio ziehen</h3>
+                <p>Einzelne Seiten rauslöschen, neue Seiten aus anderen PDFs, Bildern oder Word-Dateien an jeder beliebigen Stelle einfügen, drehen &amp; aufteilen</p>
+              </div>
+
+              <div id="pages-grid" class="pages-grid hidden"></div>
+            </div>
+
+            <aside class="side-col">
+              <div class="glass-card inspector">
+                <div class="card-title"><h2>Seiten speichern</h2></div>
+                <div class="summary-row"><span>Aktuelle Seiten</span><strong id="pages-total-count" class="tabular">0</strong></div>
+                <div class="summary-row"><span>Markiert</span><strong id="pages-selected-count" class="tabular accent-text">0</strong></div>
+
+                <div class="field">
+                  <label>Dateiname</label>
+                  <input type="text" id="pages-output-name" class="text-input" placeholder="Dokument_bearbeitet" />
+                </div>
+
+                <button id="btn-pages-save-all" class="btn btn-primary btn-block" disabled>Geänderte PDF speichern</button>
+                <button id="btn-pages-extract-sel" class="btn btn-accent-outline btn-block" disabled>Nur markierte Seiten extrahieren</button>
+
+                <div class="divider"></div>
+                <div class="card-title"><h2>PDF aufteilen (Split)</h2></div>
+                <div class="field">
+                  <label>Aufteil-Modus</label>
+                  <div class="segmented" id="split-mode-seg">
+                    <button class="seg-btn active" data-split="each">Einzeln</button>
+                    <button class="seg-btn" data-split="every_n">Alle N</button>
+                    <button class="seg-btn" data-split="ranges">Bereiche</button>
+                  </div>
+                </div>
+                <div id="split-param-n" class="field hidden">
+                  <label>Seiten pro Teil-PDF</label>
+                  <input type="number" id="split-every-n" class="text-input" min="1" max="500" value="2" />
+                </div>
+                <div id="split-param-ranges" class="field hidden">
+                  <label>Bereiche (mit ; trennen)</label>
+                  <input type="text" id="split-ranges-input" class="text-input" placeholder="z. B. 1-3; 4-7; 8-12" />
+                </div>
+                <button id="btn-pages-split" class="btn btn-secondary btn-block" disabled>PDF jetzt aufteilen</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TOOL 3B: SCANNER & DRUCKER IM NETZWERK                       -->
+        <!-- ============================================================ -->
+        <section id="panel-scanner" class="tab-panel">
+          <div class="split-layout">
+            <div class="main-col">
+              <div class="toolbar-row space-between">
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                  <button id="btn-scan-discover" class="btn btn-secondary">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                    Netzwerk neu scannen
+                  </button>
+                  <span id="scan-discover-status" class="muted">Bereit zur Gerätesuche…</span>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <button id="btn-scan-dir-inline" class="btn btn-ghost btn-sm" title="Zwischenablage-Ordner für Roh-Scans ändern">
+                    📁 Scan-Ordner: <strong id="scan-dir-inline-label">Scans</strong>
+                  </button>
+                  <label class="toggle-inline" style="font-size:11.5px;">
+                    <input type="checkbox" id="chk-show-virtual-printers" />
+                    <span class="toggle-track"></span>
+                    <span>Virtuelle Drucker</span>
+                  </label>
+                  <button id="btn-scan-clear-pages" class="btn btn-ghost btn-sm danger-hover hidden" title="Löscht alle zwischengespeicherten Scan-Dateien endgültig von der Festplatte">Alle Scans löschen</button>
+                </div>
+              </div>
+
+              <!-- Network Scanners & Printers Discovery Deck -->
+              <div class="devices-deck">
+                <div class="device-section">
+                  <div class="device-section-head">
+                    <span>Erkannte Scanner (zum Auswählen klicken)</span>
+                    <span id="scanner-count-pill" class="chip chip-img">0</span>
+                  </div>
+                  <div id="scanners-list" class="device-cards-grid">
+                    <div class="muted" style="padding:10px 4px;">Suche nach WLAN-AirScan &amp; Windows-Scannern…</div>
+                  </div>
+                </div>
+
+                <details class="device-section printers-collapse" open>
+                  <summary class="device-section-head" style="cursor:pointer; list-style:none;">
+                    <span>Erkannte Drucker (Netzwerk &amp; Lokal)</span>
+                    <span id="printer-count-pill" class="chip chip-doc">0</span>
+                  </summary>
+                  <div id="printers-list" class="device-cards-grid" style="margin-top:8px;">
+                    <div class="muted" style="padding:8px 4px;">Suche Drucker…</div>
+                  </div>
+                </details>
+              </div>
+
+              <!-- Live Progress Banner -->
+              <div id="scan-progress-card" class="progress-banner hidden">
+                <div class="progress-top"><span id="scan-progress-text">Scanne…</span><span id="scan-progress-pct" class="tabular">0 %</span></div>
+                <div class="progress-track"><div id="scan-progress-bar" class="progress-fill"></div></div>
+              </div>
+
+              <!-- Export Outputs List -->
+              <div id="scan-export-results" class="scan-results-box hidden"></div>
+
+              <!-- Scanned Pages Staging Area -->
+              <div id="scan-pages-empty" class="scan-empty-card glass-card">
+                <div class="dz-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="7" y1="15" x2="17" y2="15"/></svg>
+                </div>
+                <h3>Dokument auf den Scanner legen &amp; loslegen</h3>
+                <p>Scanne eine oder beliebig viele Seiten nacheinander, drehe oder sortiere sie und speichere gleichzeitig als PDF, durchsuchbare OCR-PDF, echtes Word-Dokument (.docx) oder PNG/JPG.</p>
+                <button id="btn-scan-empty-go" class="btn btn-primary" disabled>Erste Seite scannen</button>
+              </div>
+
+              <div id="scan-pages-grid" class="pages-grid hidden"></div>
+            </div>
+
+            <!-- Right Inspector: Scan Settings + Multi-Format Export -->
+            <aside class="side-col side-col-wide">
+              <div class="glass-card inspector">
+                <div class="card-title"><h2>Scan-Einstellungen</h2></div>
+
+                <div class="field">
+                  <label>Auflösung (DPI)</label>
+                  <div class="segmented" id="scan-dpi-seg">
+                    <button class="seg-btn" data-scan-dpi="150">150</button>
+                    <button class="seg-btn active" data-scan-dpi="200">200</button>
+                    <button class="seg-btn" data-scan-dpi="300">300 (OCR)</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Farbmodus</label>
+                  <div class="segmented" id="scan-color-seg">
+                    <button class="seg-btn active" data-scan-color="color">Farbe</button>
+                    <button class="seg-btn" data-scan-color="gray">Grau</button>
+                    <button class="seg-btn" data-scan-color="bw">S/W Dok.</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Papierquelle</label>
+                  <div class="segmented" id="scan-source-seg">
+                    <button class="seg-btn active" data-scan-source="platen">Flachbett</button>
+                    <button class="seg-btn" data-scan-source="feeder">ADF-Einzug</button>
+                  </div>
+                </div>
+
+                <label class="toggle-row">
+                  <span>Dokument-Optimierung (Kontrast/Schärfe)</span>
+                  <input type="checkbox" id="scan-enhance" checked />
+                  <span class="toggle-track"></span>
+                </label>
+
+                <button id="btn-scan-now" class="btn btn-primary btn-lg btn-block" disabled>
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+                  <span id="btn-scan-now-label">Seite jetzt scannen</span>
+                </button>
+
+                <div class="divider"></div>
+                <div class="card-title"><h2>Ausgabeformate (Mehrfachauswahl)</h2></div>
+
+                <div class="field">
+                  <label>Dateiname</label>
+                  <input type="text" id="scan-output-name" class="text-input" value="Scan_Dokument" placeholder="Dateiname" />
+                </div>
+
+                <div class="format-check-grid" id="scan-format-checks">
+                  <label class="fmt-check">
+                    <input type="checkbox" id="fmt-pdf" checked />
+                    <div class="fmt-check-card">
+                      <strong>PDF</strong>
+                      <span>Standard-PDF</span>
+                    </div>
+                  </label>
+                  <label class="fmt-check">
+                    <input type="checkbox" id="fmt-pdf-ocr" />
+                    <div class="fmt-check-card">
+                      <strong>OCR-PDF</strong>
+                      <span>Durchsuchbar</span>
+                    </div>
+                  </label>
+                  <label class="fmt-check">
+                    <input type="checkbox" id="fmt-docx" />
+                    <div class="fmt-check-card">
+                      <strong>Word (.docx)</strong>
+                      <span>Echter Text!</span>
+                    </div>
+                  </label>
+                  <label class="fmt-check">
+                    <input type="checkbox" id="fmt-png" />
+                    <div class="fmt-check-card">
+                      <strong>PNG</strong>
+                      <span>Verlustfrei</span>
+                    </div>
+                  </label>
+                  <label class="fmt-check">
+                    <input type="checkbox" id="fmt-jpg" />
+                    <div class="fmt-check-card">
+                      <strong>JPG</strong>
+                      <span>Kompakt</span>
+                    </div>
+                  </label>
+                  <label class="fmt-check">
+                    <input type="checkbox" id="fmt-txt" />
+                    <div class="fmt-check-card">
+                      <strong>Text (.txt)</strong>
+                      <span>OCR-Klartext</span>
+                    </div>
+                  </label>
+                </div>
+
+                <label id="scan-docx-embed-row" class="toggle-row hidden">
+                  <span>Original-Scan zusätzlich ins Word-Dok. einfügen</span>
+                  <input type="checkbox" id="scan-docx-embed" />
+                  <span class="toggle-track"></span>
+                </label>
+
+                <div class="save-btn-pair">
+                  <button id="btn-scan-export" class="btn btn-primary btn-lg" style="flex:1;" disabled>
+                    Speichern
+                  </button>
+                  <button id="btn-scan-export-as" class="btn btn-accent-outline btn-lg" disabled title="Zielordner beim Speichern frei auswählen">
+                    Speichern unter…
+                  </button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TOOL 4: KOMPRIMIEREN                                         -->
+        <!-- ============================================================ -->
+        <section id="panel-compress" class="tab-panel">
+          <div class="split-layout">
+            <div class="main-col">
+              <div class="toolbar-row">
+                <button id="btn-compress-add" class="btn btn-secondary">
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  PDFs wählen
+                </button>
+                <button id="btn-compress-clear" class="btn btn-ghost hidden">Leeren</button>
+              </div>
+
+              <div id="compress-summary-banner" class="savings-banner hidden">
+                <div class="savings-metric"><span class="savings-label">Vorher</span><strong id="savings-before" class="tabular">0 MB</strong></div>
+                <div class="savings-arrow">→</div>
+                <div class="savings-metric"><span class="savings-label">Nachher</span><strong id="savings-after" class="tabular emerald-text">0 MB</strong></div>
+                <div class="savings-pill" id="savings-pct-pill">-0 %</div>
+                <div class="savings-saved" id="savings-delta-text">0 MB gespart</div>
+              </div>
+
+              <div id="compress-empty" class="dropzone" tabindex="0">
+                <div class="dz-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </div>
+                <h3>PDF-Dateien zum Verkleinern hier ablegen</h3>
+                <p>Smarte Bild-Komprimierung &amp; Stream-Bereinigung – Vektortext bleibt scharf, garantiert nie größer</p>
+              </div>
+
+              <div id="compress-list-wrap" class="list-wrap hidden">
+                <div id="compress-progress-card" class="progress-banner hidden">
+                  <div class="progress-top"><span id="compress-progress-text">Komprimiere…</span><span id="compress-progress-pct" class="tabular">0 %</span></div>
+                  <div class="progress-track"><div id="compress-progress-bar" class="progress-fill emerald"></div></div>
+                </div>
+                <div id="compress-list" class="file-list"></div>
+              </div>
+            </div>
+
+            <aside class="side-col side-col-wide">
+              <div class="glass-card inspector">
+                <div class="card-title"><h2>Kompressions-Stufe</h2></div>
+                <div class="preset-grid" id="preset-grid">
+                  <button class="preset-card" data-preset="low"><div class="preset-head"><span class="preset-name">Leicht</span><span class="preset-tag">220 DPI</span></div><span class="preset-desc">Maximale Qualität</span></button>
+                  <button class="preset-card active" data-preset="balanced"><div class="preset-head"><span class="preset-name">Ausgewogen</span><span class="preset-tag star">Empfohlen</span></div><span class="preset-desc">Scharf &amp; kompakt</span></button>
+                  <button class="preset-card" data-preset="strong"><div class="preset-head"><span class="preset-name">Stark</span><span class="preset-tag">110 DPI</span></div><span class="preset-desc">E-Mail &amp; Upload</span></button>
+                  <button class="preset-card" data-preset="extreme"><div class="preset-head"><span class="preset-name">Extrem</span><span class="preset-tag">80 DPI</span></div><span class="preset-desc">Minimalgröße</span></button>
+                </div>
+
+                <details class="advanced-box">
+                  <summary>Feineinstellungen</summary>
+                  <div class="advanced-body">
+                    <div class="slider-field">
+                      <div class="slider-label"><span>Bild-Auflösung</span><strong id="lbl-dpi" class="tabular">150 DPI</strong></div>
+                      <input type="range" id="rng-dpi" min="60" max="300" step="10" value="150" />
+                    </div>
+                    <div class="slider-field">
+                      <div class="slider-label"><span>JPEG-Qualität</span><strong id="lbl-quality" class="tabular">74 %</strong></div>
+                      <input type="range" id="rng-quality" min="25" max="95" step="1" value="74" />
+                    </div>
+                    <label class="toggle-row"><span>Metadaten entfernen</span><input type="checkbox" id="chk-scrub" checked /><span class="toggle-track"></span></label>
+                    <label class="toggle-row"><span>Graustufen</span><input type="checkbox" id="chk-grayscale" /><span class="toggle-track"></span></label>
+                    <label class="toggle-row"><span>Seiten rasterisieren</span><input type="checkbox" id="chk-rasterize" /><span class="toggle-track"></span></label>
+                  </div>
+                </details>
+                <div class="divider"></div>
+                <button id="btn-run-compress" class="btn btn-primary btn-lg btn-block" disabled>PDFs komprimieren</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TOOL 5: PDF -> BILDER & INHALTS-EXTRAKTOR                    -->
+        <!-- ============================================================ -->
+        <section id="panel-export" class="tab-panel">
+          <div class="split-layout">
+            <div class="main-col">
+              <div class="toolbar-row space-between">
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <button id="btn-export-pick" class="btn btn-secondary">PDF wählen</button>
+                  <span id="export-file-label" class="muted"></span>
+                </div>
+                <div class="subtab-bar" id="export-mode-tabs">
+                  <button class="subtab-btn active" data-export-mode="pages">Seiten als Bilder</button>
+                  <button class="subtab-btn" data-export-mode="embedded">Originalbilder</button>
+                  <button class="subtab-btn" data-export-mode="text">Text extrahieren</button>
+                </div>
+              </div>
+
+              <div id="export-empty" class="dropzone" tabindex="0">
+                <div class="dz-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                </div>
+                <h3>PDF zum Exportieren hier ablegen</h3>
+                <p>Wandle jede Seite in hochauflösende PNG/JPG/WebP-Bilder um, hol eingebettete Originalfotos heraus oder extrahiere den Text</p>
+              </div>
+
+              <div id="export-workspace" class="list-wrap hidden">
+                <div id="export-result-banner" class="result-banner hidden">
+                  <div class="result-info">
+                    <div class="result-icon success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg></div>
+                    <div><strong id="export-result-title">Exportiert</strong><span id="export-result-meta" class="muted"></span></div>
+                  </div>
+                  <div class="result-actions">
+                    <button id="btn-export-open-folder" class="btn btn-secondary btn-sm">Ordner öffnen</button>
+                  </div>
+                </div>
+
+                <div id="export-gallery" class="export-gallery"></div>
+                <div id="export-text-box" class="text-output-wrap hidden">
+                  <div class="text-output-bar">
+                    <span id="export-text-stats" class="muted">0 Wörter</span>
+                    <div style="display:flex; gap:8px;">
+                      <button id="btn-export-copy-text" class="btn btn-secondary btn-sm">Text kopieren</button>
+                      <button id="btn-export-save-txt" class="btn btn-accent-outline btn-sm">Als .txt speichern</button>
+                    </div>
+                  </div>
+                  <textarea id="export-text-area" class="code-textarea" readonly placeholder="Klicke rechts auf 'Text auslesen'…"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <aside class="side-col">
+              <div class="glass-card inspector">
+                <div class="card-title"><h2>Export-Optionen</h2></div>
+                <div id="export-opts-pages">
+                  <div class="field">
+                    <label>Bildformat</label>
+                    <div class="segmented" id="export-fmt-seg">
+                      <button class="seg-btn active" data-fmt="png">PNG</button>
+                      <button class="seg-btn" data-fmt="jpg">JPG</button>
+                      <button class="seg-btn" data-fmt="webp">WebP</button>
+                    </div>
+                  </div>
+                  <div class="field" style="margin-top:12px;">
+                    <label>Auflösung (DPI)</label>
+                    <div class="segmented" id="export-dpi-seg">
+                      <button class="seg-btn" data-dpi="150">150</button>
+                      <button class="seg-btn active" data-dpi="200">200</button>
+                      <button class="seg-btn" data-dpi="300">300</button>
+                    </div>
+                  </div>
+                  <div class="field" style="margin-top:12px;">
+                    <label>Seitenbereich (optional)</label>
+                    <input type="text" id="export-range" class="text-input" placeholder="Alle (z. B. 1-3, 5)" />
+                  </div>
+                </div>
+                <div id="export-opts-embedded" class="hidden">
+                  <p class="muted" style="line-height:1.5;">Extrahiert alle in der PDF eingebetteten Fotos &amp; Grafiken in ihrer unveränderten Originalqualität in einen eigenen Unterordner.</p>
+                </div>
+                <div id="export-opts-text" class="hidden">
+                  <div class="field">
+                    <label>Seitenbereich (optional)</label>
+                    <input type="text" id="export-text-range" class="text-input" placeholder="Alle (z. B. 1-5)" />
+                  </div>
+                </div>
+                <div class="divider"></div>
+                <button id="btn-run-export" class="btn btn-primary btn-lg btn-block" disabled>Export starten</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TOOL 6: OFFLINE OCR (Texterkennung)                          -->
+        <!-- ============================================================ -->
+        <section id="panel-ocr" class="tab-panel">
+          <div class="split-layout">
+            <div class="main-col">
+              <div class="toolbar-row space-between">
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <button id="btn-ocr-pick" class="btn btn-secondary">Scan-PDF / Foto wählen</button>
+                  <span id="ocr-file-label" class="muted"></span>
+                </div>
+              </div>
+
+              <div id="ocr-empty" class="dropzone" tabindex="0">
+                <div class="dz-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7V4h3"/><path d="M20 7V4h-3"/><path d="M4 17v3h3"/><path d="M20 17v3h-3"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="15" x2="13" y2="15"/></svg>
+                </div>
+                <h3>Gescannte PDF oder Foto hier ablegen</h3>
+                <p>Nutzt die Windows-11-OCR-Engine komplett offline: legt eine unsichtbare, durchsuchbare Textschicht exakt über deine Scans</p>
+                <div class="format-chips">
+                  <span class="chip chip-pdf">100 % Offline</span>
+                  <span class="chip chip-txt">Strg+F durchsuchbar</span>
+                  <span class="chip chip-img">Auch direkt für Fotos &amp; HEIC</span>
+                </div>
+              </div>
+
+              <div id="ocr-workspace" class="list-wrap hidden">
+                <div id="ocr-progress-card" class="progress-banner hidden">
+                  <div class="progress-top"><span id="ocr-progress-text">Erkenne Text…</span><span id="ocr-progress-pct" class="tabular">0 %</span></div>
+                  <div class="progress-track"><div id="ocr-progress-bar" class="progress-fill"></div></div>
+                </div>
+
+                <div id="ocr-result-banner" class="result-banner hidden">
+                  <div class="result-info">
+                    <div class="result-icon success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg></div>
+                    <div><strong id="ocr-result-title">Durchsuchbare PDF erstellt</strong><span id="ocr-result-meta" class="muted"></span></div>
+                  </div>
+                  <div class="result-actions">
+                    <button id="btn-ocr-open" class="btn btn-secondary btn-sm">Öffnen</button>
+                    <button id="btn-ocr-reveal" class="btn btn-ghost btn-sm">Ordner</button>
+                  </div>
+                </div>
+
+                <div class="text-output-wrap" style="flex:1;">
+                  <div class="text-output-bar">
+                    <span id="ocr-text-stats" class="muted">Erkannter Text erscheint hier nach dem OCR-Durchlauf</span>
+                    <button id="btn-ocr-copy" class="btn btn-secondary btn-sm" disabled>Text kopieren</button>
+                  </div>
+                  <textarea id="ocr-text-area" class="code-textarea" readonly placeholder="Wähle rechts deine OCR-Sprache und klicke auf 'Texterkennung starten'…"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <aside class="side-col">
+              <div class="glass-card inspector">
+                <div class="card-title"><h2>OCR-Einstellungen</h2></div>
+                <div class="field">
+                  <label>Erkennungs-Sprache</label>
+                  <select id="ocr-lang-select" class="text-input"></select>
+                </div>
+                <div class="field">
+                  <label>Scan-Qualität (DPI)</label>
+                  <div class="segmented" id="ocr-dpi-seg">
+                    <button class="seg-btn" data-ocr-dpi="180">Schnell</button>
+                    <button class="seg-btn active" data-ocr-dpi="240">Präzise</button>
+                    <button class="seg-btn" data-ocr-dpi="300">Ultra</button>
+                  </div>
+                </div>
+                <label class="toggle-row">
+                  <span>Seiten mit vorhandenem Text überspringen</span>
+                  <input type="checkbox" id="ocr-skip-existing" />
+                  <span class="toggle-track"></span>
+                </label>
+                <div class="divider"></div>
+                <button id="btn-run-ocr" class="btn btn-primary btn-lg btn-block" disabled>Texterkennung starten</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TOOL 7: SIGNIEREN, WASSERZEICHEN & SEITENZAHLEN              -->
+        <!-- ============================================================ -->
+        <section id="panel-annotate" class="tab-panel">
+          <div class="split-layout">
+            <div class="main-col">
+              <div class="toolbar-row space-between">
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <button id="btn-ann-pick" class="btn btn-secondary">PDF wählen</button>
+                  <span id="ann-file-label" class="muted"></span>
+                </div>
+                <div class="subtab-bar" id="ann-subtabs">
+                  <button class="subtab-btn active" data-ann-mode="sign">Unterschreiben</button>
+                  <button class="subtab-btn" data-ann-mode="watermark">Wasserzeichen</button>
+                  <button class="subtab-btn" data-ann-mode="numbers">Seitenzahlen</button>
+                </div>
+              </div>
+
+              <div id="ann-empty" class="dropzone" tabindex="0">
+                <div class="dz-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </div>
+                <h3>PDF zum Unterschreiben, Stempeln oder Nummerieren ablegen</h3>
+                <p>Zeichne deine Unterschrift, ziehe sie punktgenau auf jede Seite oder füge Wasserzeichen &amp; Seitenzahlen ein</p>
+              </div>
+
+              <div id="ann-stage-wrap" class="interactive-stage-wrap hidden">
+                <div class="stage-pager">
+                  <button id="btn-ann-prev" class="mini-btn">←</button>
+                  <span id="ann-page-indicator" class="tabular">Seite 1 / 1</span>
+                  <button id="btn-ann-next" class="mini-btn">→</button>
+                  <span id="ann-stage-hint" class="muted" style="margin-left:auto;">Tipp: Unterschrift verschieben &amp; unten rechts skalieren</span>
+                </div>
+                <div class="stage-scroll">
+                  <div id="ann-page-box" class="interactive-page-box">
+                    <img id="ann-page-img" src="" alt="PDF Seite" draggable="false" />
+                    <div id="ann-text-layer" class="pdf-text-layer"></div>
+                    <div id="ann-overlays" class="page-overlays"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="side-col side-col-wide">
+              <!-- SUB-INSPECTOR A: SIGN -->
+              <div id="ann-panel-sign" class="glass-card inspector">
+                <div class="card-title"><h2>Unterschrift zeichnen</h2></div>
+                <div class="sig-pad-wrap">
+                  <canvas id="sig-canvas" width="460" height="170"></canvas>
+                </div>
+                <div class="sig-tools-row">
+                  <div class="color-dots" id="sig-colors">
+                    <button class="color-dot active" data-color="#0f172a" style="background:#0f172a" title="Schwarz"></button>
+                    <button class="color-dot" data-color="#1d4ed8" style="background:#1d4ed8" title="Kugelschreiber-Blau"></button>
+                    <button class="color-dot" data-color="#312e81" style="background:#312e81" title="Tinten-Indigo"></button>
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    <button id="btn-sig-clear" class="btn btn-ghost btn-sm">Leeren</button>
+                    <button id="btn-sig-save" class="btn btn-ghost btn-sm" title="Für später speichern">Speichern</button>
+                  </div>
+                </div>
+
+                <div id="saved-sigs-wrap" class="saved-sigs hidden"></div>
+
+                <div class="field">
+                  <label>Optional: Ort &amp; Datum darunter</label>
+                  <input type="text" id="sig-caption" class="text-input" placeholder="z. B. München, 24.11.2026" />
+                </div>
+
+                <button id="btn-sig-place" class="btn btn-accent-outline btn-block" disabled>+ Auf aktueller Seite platzieren</button>
+
+                <div class="info-note">
+                  <strong>Rechtlicher Hinweis (eIDAS):</strong> Gilt als einfache elektronische Signatur (EES) – gültig für fast alle Verträge ohne gesetzliche Schriftform (nicht für Kündigungen nach § 623 BGB oder notarielle Verträge).
+                </div>
+
+                <div class="divider"></div>
+                <div class="summary-row"><span>Platzierte Unterschriften</span><strong id="sig-placed-count" class="tabular accent-text">0</strong></div>
+                <button id="btn-sig-apply" class="btn btn-primary btn-lg btn-block" disabled>Signierte PDF speichern</button>
+              </div>
+
+              <!-- SUB-INSPECTOR B: WATERMARK -->
+              <div id="ann-panel-watermark" class="glass-card inspector hidden">
+                <div class="card-title"><h2>Wasserzeichen</h2></div>
+                <div class="field">
+                  <label>Text</label>
+                  <input type="text" id="wm-text" class="text-input" value="VERTRAULICH" placeholder="z. B. ENTWURF" />
+                </div>
+                <div class="field">
+                  <label>Anordnung</label>
+                  <div class="segmented" id="wm-layout-seg">
+                    <button class="seg-btn active" data-wm-layout="center">Mitte</button>
+                    <button class="seg-btn" data-wm-layout="tile">Gekachelt</button>
+                    <button class="seg-btn" data-wm-layout="top">Oben</button>
+                  </div>
+                </div>
+                <div class="slider-field">
+                  <div class="slider-label"><span>Deckkraft</span><strong id="lbl-wm-opacity" class="tabular">22 %</strong></div>
+                  <input type="range" id="rng-wm-opacity" min="5" max="75" value="22" />
+                </div>
+                <div class="slider-field">
+                  <div class="slider-label"><span>Drehwinkel</span><strong id="lbl-wm-angle" class="tabular">35°</strong></div>
+                  <input type="range" id="rng-wm-angle" min="-60" max="60" value="35" />
+                </div>
+                <div class="slider-field">
+                  <div class="slider-label"><span>Schriftgröße</span><strong id="lbl-wm-size" class="tabular">48 pt</strong></div>
+                  <input type="range" id="rng-wm-size" min="18" max="96" value="48" />
+                </div>
+                <div class="field">
+                  <label>Farbe &amp; Seitenbereich</label>
+                  <div style="display:flex; gap:8px;">
+                    <input type="color" id="wm-color" value="#6366f1" class="color-picker" />
+                    <input type="text" id="wm-range" class="text-input" placeholder="Alle Seiten (z. B. 1-5)" style="flex:1;" />
+                  </div>
+                </div>
+                <div class="divider"></div>
+                <button id="btn-wm-apply" class="btn btn-primary btn-lg btn-block" disabled>Wasserzeichen anwenden</button>
+              </div>
+
+              <!-- SUB-INSPECTOR C: PAGE NUMBERS -->
+              <div id="ann-panel-numbers" class="glass-card inspector hidden">
+                <div class="card-title"><h2>Seitenzahlen &amp; Kopfzeile</h2></div>
+                <div class="field">
+                  <label>Format</label>
+                  <select id="num-template" class="text-input">
+                    <option value="Seite {n} von {total}">Seite 1 von 12</option>
+                    <option value="{n} / {total}">1 / 12</option>
+                    <option value="{n}">1, 2, 3…</option>
+                    <option value="- {n} -">- 1 -</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Position</label>
+                  <div class="pos-grid" id="num-pos-grid">
+                    <button class="seg-btn" data-pos="top-left">Oben L</button>
+                    <button class="seg-btn" data-pos="top-center">Oben M</button>
+                    <button class="seg-btn" data-pos="top-right">Oben R</button>
+                    <button class="seg-btn" data-pos="bottom-left">Unten L</button>
+                    <button class="seg-btn active" data-pos="bottom-center">Unten M</button>
+                    <button class="seg-btn" data-pos="bottom-right">Unten R</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Optionale Kopfzeile</label>
+                  <input type="text" id="num-header" class="text-input" placeholder="z. B. Projektbericht 2026" />
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                  <div class="field"><label>Startnummer</label><input type="number" id="num-start" class="text-input" min="1" value="1" /></div>
+                  <div class="field"><label>Größe (pt)</label><input type="number" id="num-size" class="text-input" min="7" max="20" value="10" /></div>
+                </div>
+                <label class="toggle-row">
+                  <span>Seite 1 (Deckblatt) überspringen</span>
+                  <input type="checkbox" id="num-skip-first" />
+                  <span class="toggle-track"></span>
+                </label>
+                <div class="divider"></div>
+                <button id="btn-num-apply" class="btn btn-primary btn-lg btn-block" disabled>Seitenzahlen einfügen</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TOOL 8: SCHUTZ & ECHTES SCHWÄRZEN (REDACTION)                -->
+        <!-- ============================================================ -->
+        <section id="panel-security" class="tab-panel">
+          <div class="split-layout">
+            <div class="main-col">
+              <div class="toolbar-row space-between">
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <button id="btn-sec-pick" class="btn btn-secondary">PDF wählen</button>
+                  <span id="sec-file-label" class="muted"></span>
+                </div>
+                <div class="subtab-bar" id="sec-subtabs">
+                  <button class="subtab-btn active" data-sec-mode="redact">Echtes Schwärzen</button>
+                  <button class="subtab-btn" data-sec-mode="encrypt">AES-256 Passwort</button>
+                  <button class="subtab-btn" data-sec-mode="decrypt">Entsperren</button>
+                </div>
+              </div>
+
+              <div id="sec-empty" class="dropzone" tabindex="0">
+                <div class="dz-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <h3>PDF zum Schwärzen, Verschlüsseln oder Entsperren ablegen</h3>
+                <p>Löscht geschwärzte Daten unwiderruflich aus der PDF-Struktur oder schützt Dokumente mit starker AES-256-Verschlüsselung</p>
+              </div>
+
+              <div id="sec-redact-stage" class="interactive-stage-wrap hidden">
+                <div class="stage-pager">
+                  <button id="btn-red-prev" class="mini-btn">←</button>
+                  <span id="red-page-indicator" class="tabular">Seite 1 / 1</span>
+                  <button id="btn-red-next" class="mini-btn">→</button>
+                  <span class="muted" style="margin-left:auto;">Mit der Maus Rechtecke über sensible Stellen ziehen</span>
+                </div>
+                <div class="stage-scroll">
+                  <div id="red-page-box" class="interactive-page-box crosshair">
+                    <img id="red-page-img" src="" alt="PDF Seite" draggable="false" />
+                    <div id="red-overlays" class="page-overlays"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="sec-locked-placeholder" class="glass-card hidden" style="padding:36px; text-align:center;">
+                <h3 id="sec-locked-title" style="margin-bottom:8px;">PDF geladen</h3>
+                <p id="sec-locked-sub" class="muted">Nutze die Einstellungen rechts zum Verschlüsseln oder Entsperren.</p>
+              </div>
+            </div>
+
+            <aside class="side-col side-col-wide">
+              <!-- REDACT PANEL -->
+              <div id="sec-panel-redact" class="glass-card inspector">
+                <div class="card-title"><h2>Echtes Schwärzen</h2></div>
+                <p class="muted" style="line-height:1.45;">Entfernt Text &amp; Bildpixel <strong>physisch und unwiderruflich</strong> aus der PDF – nicht kopierbar!</p>
+                <div class="field">
+                  <label>Auto-Schwärzen per Suchbegriff (alle Seiten)</label>
+                  <textarea id="red-terms" class="text-input" rows="3" placeholder="Ein Begriff pro Zeile, z. B.:&#10;DE89 3704 0044 0532&#10;Max Mustermann"></textarea>
+                </div>
+                <div class="summary-row"><span>Gezeichnete Balken</span><strong id="red-box-count" class="tabular accent-text">0</strong></div>
+                <button id="btn-red-clear-boxes" class="btn btn-ghost btn-sm btn-block">Alle Balken zurücksetzen</button>
+                <div class="divider"></div>
+                <button id="btn-red-apply" class="btn btn-primary btn-lg btn-block" disabled>Unwiderruflich schwärzen</button>
+              </div>
+
+              <!-- ENCRYPT PANEL -->
+              <div id="sec-panel-encrypt" class="glass-card inspector hidden">
+                <div class="card-title"><h2>AES-256 Verschlüsselung</h2></div>
+                <div class="field">
+                  <label>Öffnungs-Passwort</label>
+                  <input type="password" id="enc-user-pw" class="text-input" placeholder="Passwort zum Öffnen" />
+                </div>
+                <div class="field">
+                  <label>Besitzer-Passwort (optional)</label>
+                  <input type="password" id="enc-owner-pw" class="text-input" placeholder="Optional für Rechte-Sperre" />
+                </div>
+                <label class="toggle-row"><span>Drucken erlauben</span><input type="checkbox" id="enc-allow-print" checked /><span class="toggle-track"></span></label>
+                <label class="toggle-row"><span>Text kopieren erlauben</span><input type="checkbox" id="enc-allow-copy" checked /><span class="toggle-track"></span></label>
+                <label class="toggle-row"><span>Bearbeiten erlauben</span><input type="checkbox" id="enc-allow-edit" /><span class="toggle-track"></span></label>
+                <div class="divider"></div>
+                <button id="btn-enc-apply" class="btn btn-primary btn-lg btn-block" disabled>Mit AES-256 schützen</button>
+              </div>
+
+              <!-- DECRYPT PANEL -->
+              <div id="sec-panel-decrypt" class="glass-card inspector hidden">
+                <div class="card-title"><h2>Passwortschutz entfernen</h2></div>
+                <p class="muted" style="line-height:1.45;">Gib das bekannte Passwort ein, um dauerhaft eine entsperrte Kopie der PDF zu speichern.</p>
+                <div class="field">
+                  <label>Aktuelles Passwort</label>
+                  <input type="password" id="dec-pw" class="text-input" placeholder="Passwort eingeben" />
+                </div>
+                <div class="divider"></div>
+                <button id="btn-dec-apply" class="btn btn-primary btn-lg btn-block" disabled>PDF entsperren &amp; speichern</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TOOL 9: PDF-VERGLEICH (Version A vs Version B)               -->
+        <!-- ============================================================ -->
+        <section id="panel-compare" class="tab-panel">
+          <div class="compare-layout">
+            <div class="compare-pickers">
+              <div id="cmp-slot-a" class="compare-slot glass-card" tabindex="0">
+                <span class="chip chip-doc">VERSION A (ALT)</span>
+                <strong id="cmp-name-a">Klicken oder PDF A ablegen</strong>
+                <span id="cmp-meta-a" class="muted">Erste PDF-Datei wählen</span>
+              </div>
+              <div class="compare-vs">VS</div>
+              <div id="cmp-slot-b" class="compare-slot glass-card" tabindex="0">
+                <span class="chip chip-img">VERSION B (NEU)</span>
+                <strong id="cmp-name-b">Klicken oder PDF B ablegen</strong>
+                <span id="cmp-meta-b" class="muted">Zweite PDF-Datei wählen</span>
+              </div>
+              <div class="compare-actions">
+                <button id="btn-run-compare" class="btn btn-primary btn-lg" disabled>Vergleichen</button>
+                <button id="btn-compare-report" class="btn btn-secondary btn-sm hidden">Bericht als PDF</button>
+              </div>
+            </div>
+
+            <div id="cmp-results" class="compare-results hidden">
+              <div class="compare-summary-bar">
+                <span id="cmp-summary-stats"></span>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <button id="btn-cmp-prev" class="mini-btn">←</button>
+                  <span id="cmp-page-label" class="tabular">Seite 1 / 1</span>
+                  <button id="btn-cmp-next" class="mini-btn">→</button>
+                </div>
+              </div>
+
+              <div class="compare-visual-grid">
+                <div class="cmp-pane"><span>Version A</span><div class="pdf-selectable-stage"><img id="cmp-img-a" alt="" draggable="false" /><div id="cmp-text-layer-a" class="pdf-text-layer"></div></div></div>
+                <div class="cmp-pane highlight"><span>Visuelle Unterschiede (<strong id="cmp-diff-pct">0 %</strong>)</span><img id="cmp-img-diff" alt="" draggable="false" /></div>
+                <div class="cmp-pane"><span>Version B</span><div class="pdf-selectable-stage"><img id="cmp-img-b" alt="" draggable="false" /><div id="cmp-text-layer-b" class="pdf-text-layer"></div></div></div>
+              </div>
+
+              <div class="compare-text-diff glass-card">
+                <div class="card-title" style="margin-bottom:8px;"><h2>Text-Änderungen auf dieser Seite</h2></div>
+                <div id="cmp-text-list" class="diff-lines"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TOOL 10: METADATEN-INSPEKTOR & ANONYMISIERER                 -->
+        <!-- ============================================================ -->
+        <section id="panel-metadata" class="tab-panel">
+          <div class="split-layout">
+            <div class="main-col">
+              <div class="toolbar-row">
+                <button id="btn-meta-pick" class="btn btn-secondary">PDF analysieren</button>
+                <span id="meta-file-label" class="muted"></span>
+              </div>
+
+              <div id="meta-empty" class="dropzone" tabindex="0">
+                <div class="dz-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                </div>
+                <h3>PDF zur Metadaten-Analyse hier ablegen</h3>
+                <p>Prüfe versteckte Infos (Autor, Software, Erstellungsdatum, XMP), bearbeite sie oder anonymisiere die Datei mit einem Klick</p>
+              </div>
+
+              <div id="meta-form-wrap" class="glass-card meta-editor hidden">
+                <div class="meta-stats-row" id="meta-stats-row"></div>
+                <div class="meta-grid">
+                  <div class="field"><label>Titel</label><input type="text" id="meta-title" class="text-input" /></div>
+                  <div class="field"><label>Autor</label><input type="text" id="meta-author" class="text-input" /></div>
+                  <div class="field"><label>Betreff / Thema</label><input type="text" id="meta-subject" class="text-input" /></div>
+                  <div class="field"><label>Stichwörter (Keywords)</label><input type="text" id="meta-keywords" class="text-input" /></div>
+                  <div class="field"><label>Erstellt mit (Creator)</label><input type="text" id="meta-creator" class="text-input" /></div>
+                  <div class="field"><label>PDF-Erzeuger (Producer)</label><input type="text" id="meta-producer" class="text-input" /></div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="side-col">
+              <div class="glass-card inspector">
+                <div class="card-title"><h2>Aktionen</h2></div>
+                <p class="muted" style="line-height:1.5;">Beim Anonymisieren werden alle Dokumenteigenschaften, versteckte XMP-XML-Daten und eingebettete Vorschaubilder rückstandslos gelöscht.</p>
+                <button id="btn-meta-save" class="btn btn-primary btn-lg btn-block" disabled>Metadaten speichern</button>
+                <button id="btn-meta-anon" class="btn btn-accent-outline btn-block" disabled>Komplett anonymisieren</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- SLIDE-OVER HISTORY DRAWER ("Zuletzt erstellt")                   -->
+  <!-- ================================================================ -->
+  <div id="history-backdrop" class="drawer-backdrop hidden">
+    <aside class="history-drawer">
+      <div class="drawer-header">
+        <div>
+          <h3>Zuletzt erstellt</h3>
+          <span class="muted">Direkt öffnen oder ans nächste Tool senden</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-history-clear" class="btn btn-ghost btn-sm danger-hover">Leeren</button>
+          <button id="btn-history-close" class="icon-btn">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </aside>
+  </div>
+
+  <!-- Lightbox Preview Modal -->
+  <div id="preview-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-title">Vorschau</h3>
+          <span id="modal-subtitle" class="muted">Lade Seiten…</span>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-modal-open" class="btn btn-secondary btn-sm">Extern öffnen</button>
+          <button id="btn-modal-close" class="icon-btn" title="Schließen (Esc)">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="settings-window glass-card">
+      <div class="modal-header">
+        <div>
+          <h3>Einstellungen</h3>
+          <span class="muted">Speicherorte, Scan-Zwischenablage &amp; Verhalten konfigurieren</span>
+        </div>
+        <button id="btn-settings-close" class="icon-btn" title="Schließen (Esc)">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="settings-body">
+        <div class="default-app-card">
+          <div style="display:flex; flex-direction:column; gap:4px; min-width:0;">
+            <strong style="font-size:13.5px;">Standard-PDF-Viewer unter Windows</strong>
+            <span id="set-default-pdf-status" class="muted">Prüfe Windows-Standardprogramm…</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button id="btn-set-default-pdf" class="btn btn-primary btn-sm">Als Standard festlegen</button>
+            <button id="btn-refresh-default-pdf" class="btn btn-ghost btn-sm" title="Status neu prüfen">↻</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label>Standard-Ausgabeordner (fertige PDFs &amp; Exporte)</label>
+          <div class="path-picker-row">
+            <input type="text" id="set-output-dir" class="text-input" readonly />
+            <button id="btn-set-output-choose" class="btn btn-secondary btn-sm">Ändern…</button>
+            <button id="btn-set-output-open" class="btn btn-ghost btn-sm">Öffnen</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Scan-Zwischenablage-Ordner (für Roh-Scans)</label>
+          <div class="path-picker-row">
+            <input type="text" id="set-scan-dir" class="text-input" readonly />
+            <button id="btn-set-scan-choose" class="btn btn-secondary btn-sm">Ändern…</button>
+            <button id="btn-set-scan-open" class="btn btn-ghost btn-sm">Öffnen</button>
+          </div>
+          <span class="muted" style="font-size:11.5px; line-height:1.4;">
+            Alle frisch gescannten Seiten landen hier. Wenn du eine Seite im Programm per <strong>×</strong> oder <strong>„Alle Scans löschen“</strong> entfernst, wird die zugehörige Scan-Datei sofort dauerhaft von der Festplatte gelöscht.
+          </span>
+        </div>
+
+        <div class="divider"></div>
+
+        <label class="toggle-row">
+          <div>
+            <strong style="display:block; color:var(--text-primary); font-size:13px;">Beim Speichern immer nach Zielordner fragen</strong>
+            <span class="muted" style="font-size:11.5px;">Öffnet bei jedem Speichern/Export automatisch die Ordnerauswahl</span>
+          </div>
+          <input type="checkbox" id="set-ask-save" />
+          <span class="toggle-track"></span>
+        </label>
+
+        <div class="info-note">
+          <strong>Windows-Schutz Hinweis:</strong> Falls dein PC den <em>Windows-Ransomware-Schutz (Überwachter Ordnerzugriff)</em> aktiv hat, blockiert Windows neue <code>.exe</code>-Programme im Ordner <code>Dokumente</code>. Ordner außerhalb von <code>Dokumente</code> (z. B. im Programmordner auf <code>D:\</code>) funktionieren immer direkt.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- About & Copyright Modal -->
+  <div id="about-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="about-window glass-card">
+      <div class="about-logo-badge">
+        <img src="icon.png" alt="PDF Manager Studio" width="56" height="56" />
+      </div>
+      <h2>PDF Manager Studio</h2>
+      <span id="about-version" class="chip chip-doc">Version 2.0.0</span>
+      <p id="about-copyright-full" class="about-cr">© 2026 OfficialMelock · Alle Rechte vorbehalten</p>
+      <p class="muted" style="line-height:1.5; max-width:340px;">
+        All-in-One Windows PDF-Werkzeug zum Konvertieren, Zusammenführen, Bearbeiten, Komprimieren, Signieren, Schwärzen, Vergleichen und für Offline-OCR.
+      </p>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:8px;">
+        <button id="btn-about-kofi" class="btn btn-primary btn-sm" onclick="window.pywebview && window.pywebview.api && window.pywebview.api.open_url('https://ko-fi.com/officialmelock')">☕ Auf Ko-fi unterstützen</button>
+        <button id="btn-about-close" class="btn btn-secondary btn-sm">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inline Editor Popover Modal for Editing Existing PDF Text -->
+  <div id="ed-text-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="ed-modal-card glass-card">
+      <div class="modal-header">
+        <div>
+          <h3>Text auf PDF bearbeiten</h3>
+          <span class="muted">Bearbeite den Originaltext, ändere Größe/Farbe oder leere das Feld zum Entfernen</span>
+        </div>
+        <button id="btn-ed-text-cancel" class="icon-btn">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="settings-body">
+        <div id="ed-m-orig-badge" class="ed-orig-style-badge hidden"></div>
+        <textarea id="ed-text-input" class="text-input" rows="5" placeholder="Neuer Text (leer lassen zum Löschen)…"></textarea>
+        <div class="ed-modal-style-grid">
+          <label class="ed-mini-field" style="flex:1; min-width:170px;">
+            <span>Schriftart</span>
+            <select id="ed-m-font" class="select-mini" style="flex:1; max-width:210px;"></select>
+          </label>
+          <label class="ed-mini-field"><span>Größe</span><input type="number" id="ed-m-size" value="11" min="5.5" max="72" step="0.1" class="num-mini" style="width:62px;" /></label>
+          <label class="ed-mini-field"><span>Farbe</span><input type="color" id="ed-m-color" value="#111827" class="color-picker-sm" /></label>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <label class="toggle-inline"><input type="checkbox" id="ed-m-bold" /><span class="toggle-track"></span><span>Fett</span></label>
+          <label class="toggle-inline"><input type="checkbox" id="ed-m-italic" /><span class="toggle-track"></span><span>Kursiv</span></label>
+          <label class="ed-mini-field" style="margin-left:auto;">
+            <span>Ausrichtung</span>
+            <select id="ed-m-align" class="select-mini">
+              <option value="left">Links</option>
+              <option value="center">Zentriert</option>
+              <option value="right">Rechts</option>
+            </select>
+          </label>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button id="btn-ed-text-delete" class="btn btn-ghost btn-sm danger-hover">Text entfernen</button>
+          <button id="btn-ed-text-apply" class="btn btn-primary btn-sm">Übernehmen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inline Image Replace/Delete Modal -->
+  <div id="ed-img-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="ed-modal-card glass-card" style="width:min(420px,92vw);">
+      <div class="modal-header">
+        <div>
+          <h3>Bild in PDF bearbeiten</h3>
+          <span id="ed-img-meta" class="muted">Eingebettetes Bild</span>
+        </div>
+        <button id="btn-ed-img-cancel" class="icon-btn">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="settings-body">
+        <button id="btn-ed-img-replace" class="btn btn-primary btn-block">Durch neues Bild ersetzen…</button>
+        <button id="btn-ed-img-delete" class="btn btn-ghost btn-block danger-hover">Bild aus PDF entfernen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Copy Pill (appears when selecting text in any PDF view) -->
+  <div id="pdf-copy-pill" class="pdf-copy-pill hidden" role="toolbar" aria-label="Text kopieren">
+    <button id="btn-pdf-copy-pill" type="button" class="pdf-copy-pill-btn">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span>Kopieren</span>
+      <kbd>Strg+C</kbd>
+    </button>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+  <script src="tools_pro.js"></script>
+  <script src="viewer_editor.js"></script>
+</body>
+</html>

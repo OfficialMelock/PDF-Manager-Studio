@@ -1,0 +1,21 @@
+# Python / Virtualenv / Build
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+build/
+dist/
+Release/
+*.spec
+*.exe
+*.msi
+*.msix
+*.pdb
+
+# Personal / User Data (NEVER commit!)
+Ausgabe/
+Scans/
+*.pdf
+*.docx
+*.env
+.env*
